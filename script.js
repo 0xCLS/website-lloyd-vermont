@@ -95,8 +95,11 @@ if (newsletterArea) {
   new MutationObserver(labelProviderFeedback).observe(newsletterArea, { childList: true, subtree: true });
 }
 
-// Controlled local testing only. Unrestricted previews and production never load Kit.
-if (newsletterArea && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+// Local testing is separate from the explicit, default-off production switch.
+const release = window.BYOW_RELEASE || {};
+const localTest = release.localTesting === true && (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+const newsletterEnabled = localTest || (release.newsletter === true && location.origin === 'https://buildingyourownwealth.com');
+if (newsletterArea && newsletterEnabled) {
   const kit = document.createElement('script');
   kit.async = true;
   kit.dataset.uid = 'da43c37dd7';

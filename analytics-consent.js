@@ -1,8 +1,13 @@
-/* Controlled testing is restricted to loopback; production activation requires review. */
+/* Production activation requires explicit release and privacy approvals. */
 (function () {
   'use strict';
   const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  if (!local) return;
+  const config = window.BYOW_RELEASE || {};
+  const testing = config.localTesting === true && local;
+  const production = config.analytics === true && location.origin === 'https://buildingyourownwealth.com';
+  if (!testing && !production) return;
+  const container = testing ? config.testGtm : config.productionGtm;
+  if (!/^GTM-[A-Z0-9]+$/.test(container || '')) return;
   const key = 'byow-analytics-consent-v1';
   const allowed = new Set(['biography_view', 'testimonial_expand', 'book_purchase_click', 'contact_click', 'file_download']);
   let choice = null;
@@ -21,14 +26,29 @@
   function event(name) { if (granted && allowed.has(name)) window.dataLayer.push({event:name, page_path:path}); }
   function load() {
     gtag('consent', 'update', {analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-    const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtm.js?id=GTM-PCR569CV'; document.head.append(s);
+    const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(container); document.head.append(s);
     if (path === '/about.html') event('biography_view');
   }
   function set(value) {
-    try { localStorage.setItem(key,value); } catch (_) { status.textContent='Your choice could not be saved.'; return; }
-    if (value === 'denied' && granted) { location.reload(); return; }
+    let saved = true;
+    try { localStorage.setItem(key,value); } catch (_) { saved = false; }
+    if (value === 'granted' && !saved) { status.textContent='Your choice could not be saved; analytics remains off.'; return; }
+    if (value === 'denied') {
+      const wasGranted = granted;
+      granted = false;
+      gtag('consent', 'update', {analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+      // Expire accessible GA cookies at host and parent-domain scopes. HttpOnly or
+      // provider cookies cannot be removed by site JavaScript.
+      document.cookie.split(';').map(c => c.trim().split('=')[0]).filter(n => /^_ga(?:_|$)/.test(n)).forEach(name => {
+        ['', ';domain=' + location.hostname, ';domain=.buildingyourownwealth.com'].forEach(domain => {
+          document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax' + domain;
+        });
+      });
+      if (wasGranted && saved) { location.reload(); return; }
+      if (!saved) { status.textContent='Analytics is off for this page, but your choice could not be saved.'; return; }
+    }
     if (value === 'granted' && !granted) { granted=true; load(); }
-    status.textContent = value === 'granted' ? 'Analytics allowed for this local test.' : 'Analytics rejected.';
+    status.textContent = value === 'granted' ? 'Analytics allowed.' : 'Analytics rejected.';
   }
   panel.addEventListener('click', e => { const b=e.target.closest('button[data-choice]'); if(b) set(b.dataset.choice === 'grant' ? 'granted' : 'denied'); });
   document.addEventListener('click', e => {
@@ -39,6 +59,6 @@
     if (a.hasAttribute('download')) event('file_download');
     if (a.dataset.analytics === 'book-purchase') event('book_purchase_click');
   });
-  if (granted) { status.textContent='Analytics allowed for this local test.'; load(); }
+  if (granted) { status.textContent='Analytics allowed.'; load(); }
   else if (choice === 'denied') status.textContent='Analytics rejected.';
 })();
