@@ -8,6 +8,8 @@
   if (!testing && !production) return;
   const container = testing ? config.testGtm : config.productionGtm;
   if (!/^GTM-[A-Z0-9]+$/.test(container || '')) return;
+  // Fail closed if a test container is accidentally selected for production.
+  if (production && (container === config.testGtm || container !== 'GTM-K2CWNC4L')) return;
   const key = 'byow-analytics-consent-v1';
   const allowed = new Set(['biography_view', 'testimonial_expand', 'book_purchase_click', 'contact_click', 'file_download']);
   let choice = null;
