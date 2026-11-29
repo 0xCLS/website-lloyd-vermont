@@ -22,12 +22,24 @@
   panel.innerHTML = '<p>Allow analytics to help us understand how this site is used? You can change your choice later.</p><button type="button" data-choice="grant">Allow analytics</button> <button type="button" data-choice="deny">Reject analytics</button><p role="status" aria-live="polite"></p>';
   document.body.append(panel);
   const status = panel.querySelector('[role=status]');
-  const path = location.pathname.endsWith('/about.html') ? '/about.html' : '/';
-  function event(name) { if (granted && allowed.has(name)) window.dataLayer.push({event:name, page_path:path}); }
+  // Only known pages enter analytics. Query strings, fragments and unknown paths
+  // are deliberately excluded; external referrers are omitted rather than invented.
+  const allowedPaths = new Map([['/', '/'], ['/index.html', '/'], ['/about', '/about'], ['/about.html', '/about.html']]);
+  const path = allowedPaths.get(location.pathname);
+  if (!path) return;
+  let referrer = '';
+  try {
+    const previous = new URL(document.referrer);
+    const previousPath = allowedPaths.get(previous.pathname);
+    if (previous.origin === location.origin && previousPath) referrer = previous.origin + previousPath;
+  } catch (_) { /* No safe same-origin referrer. */ }
+  const context = {safe_page_location: location.origin + path, safe_page_referrer: referrer};
+  window.dataLayer.push(context);
+  function event(name) { if (granted && allowed.has(name)) window.dataLayer.push({event:name, ...context}); }
   function load() {
     gtag('consent', 'update', {analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
     const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(container); document.head.append(s);
-    if (path === '/about.html') event('biography_view');
+    if (path === '/about.html' || path === '/about') event('biography_view');
   }
   function set(value) {
     let saved = true;
