@@ -38,6 +38,7 @@
   function event(name) { if (granted && allowed.has(name)) window.dataLayer.push({event:name, ...context}); }
   function load() {
     gtag('consent', 'update', {analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.dataLayer.push({'gtm.start': Date.now(), event:'gtm.js'});
     const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(container); document.head.append(s);
     if (path === '/about.html' || path === '/about') event('biography_view');
   }
