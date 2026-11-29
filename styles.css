@@ -136,3 +136,12 @@
 .carousel-dot.is-current::after{border-color:var(--red);background:var(--red)}
 .carousel-dot:hover::after{border-color:white}
 .site-footer p{color:#b9bbc1}
+/* Kit newsletter form within the existing V5 signup area. */
+.signup .formkit-form[data-uid="da43c37dd7"]{min-width:0!important;max-width:100%!important;width:100%!important;background:#fffefb!important;border-radius:0!important}
+.signup .formkit-form[data-uid="da43c37dd7"] [data-style="full"]{display:block!important}
+.signup .formkit-form[data-uid="da43c37dd7"] .formkit-background{display:none!important}
+.signup .formkit-form[data-uid="da43c37dd7"] .formkit-column{padding:24px!important}
+.signup .formkit-form[data-uid="da43c37dd7"] .formkit-header,.signup .formkit-form[data-uid="da43c37dd7"] .formkit-header h2{color:#151a21!important;font-size:1.35rem!important;line-height:1.2!important}
+.signup .formkit-form[data-uid="da43c37dd7"] .formkit-input{color:#151a21!important;border-color:#5d6066!important;min-height:44px}
+.signup .formkit-form[data-uid="da43c37dd7"] .formkit-submit{background:#151a21!important;color:#fff!important;min-height:44px}
+.signup .formkit-form[data-uid="da43c37dd7"] .formkit-disclaimer,.signup .formkit-form[data-uid="da43c37dd7"] .formkit-disclaimer p{color:#343a41!important}

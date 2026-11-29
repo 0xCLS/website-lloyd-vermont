@@ -77,3 +77,20 @@ if (testimonialSlides.length > 0) {
   });
   showTestimonial(0);
 }
+
+// Announce provider feedback without claiming a subscription succeeded ourselves.
+const newsletterArea = document.getElementById('newsletter-signup');
+if (newsletterArea) {
+  const labelProviderFeedback = () => {
+    newsletterArea.querySelectorAll('[data-element="errors"], .formkit-alert-error').forEach((node) => {
+      node.setAttribute('role', 'alert');
+      node.setAttribute('aria-live', 'assertive');
+    });
+    newsletterArea.querySelectorAll('.formkit-alert-success, [data-element="success-message"]').forEach((node) => {
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+    });
+  };
+  labelProviderFeedback();
+  new MutationObserver(labelProviderFeedback).observe(newsletterArea, { childList: true, subtree: true });
+}
