@@ -85,6 +85,11 @@ if (newsletterArea) {
     newsletterArea.querySelectorAll('[data-element="errors"], .formkit-alert-error').forEach((node) => {
       node.setAttribute('role', 'alert');
       node.setAttribute('aria-live', 'assertive');
+      node.querySelectorAll('li').forEach((message) => {
+        if (/recaptcha not valid/i.test(message.textContent)) {
+          message.textContent = 'We could not verify your submission. Please try again later.';
+        }
+      });
     });
     newsletterArea.querySelectorAll('.formkit-alert-success, [data-element="success-message"]').forEach((node) => {
       node.setAttribute('role', 'status');
