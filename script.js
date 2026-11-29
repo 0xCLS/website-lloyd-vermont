@@ -94,3 +94,21 @@ if (newsletterArea) {
   labelProviderFeedback();
   new MutationObserver(labelProviderFeedback).observe(newsletterArea, { childList: true, subtree: true });
 }
+
+// Controlled local testing only. Unrestricted previews and production never load Kit.
+if (newsletterArea && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  const kit = document.createElement('script');
+  kit.async = true;
+  kit.dataset.uid = 'da43c37dd7';
+  kit.src = 'https://building-your-own-wealth.kit.com/da43c37dd7/index.js';
+  // An archived or unavailable form can still return a successful script response.
+  // Hide the fallback only after Kit has actually rendered a form.
+  const showForm = () => {
+    if (newsletterArea.querySelector('form')) {
+      const notice = document.getElementById('newsletter-availability');
+      if (notice) notice.hidden = true;
+    }
+  };
+  new MutationObserver(showForm).observe(newsletterArea, { childList: true, subtree: true });
+  newsletterArea.append(kit);
+}
