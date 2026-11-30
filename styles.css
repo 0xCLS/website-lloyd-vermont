@@ -153,3 +153,5 @@
 
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:360px){.contact-form-panel iframe{height:1850px}}
+
+.contact-form-panel label{display:block;font-weight:700;margin:1.1rem 0 .35rem}.contact-form-panel input,.contact-form-panel select,.contact-form-panel textarea{width:100%;padding:.8rem;border:1px solid #8c8c8c;border-radius:2px;background:#fffefb;color:#151a21;font:inherit}.contact-form-panel textarea{resize:vertical}.contact-form-panel [hidden]{display:none}.contact-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}.contact-submit{background:#e3422d;color:#000;border:0;padding:.85rem 1.5rem;font-weight:700}.contact-submit:disabled{opacity:.6}.contact-form-panel #contact-warning{font-size:.9rem}.contact-form-panel #contact-status{min-height:1.5em}

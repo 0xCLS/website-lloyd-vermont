@@ -121,17 +121,35 @@ if (newsletterArea && newsletterEnabled) {
   newsletterArea.append(kit);
 }
 
-// The provider form is restricted to local testing until the contact release is approved.
-const contactArea = document.getElementById('contact-form');
-const contactEnabled = localTest || (release.contact === true && location.origin === 'https://buildingyourownwealth.com');
-if (contactArea && contactEnabled) {
-  const frame = document.createElement('iframe');
-  frame.title = 'Contact Lloyd A. Vermont Sr.';
-  frame.referrerPolicy = 'no-referrer';
-  frame.src = 'https://forms.zohopublic.com/lloydbuildingyo1/form/BuildingYourOwnWealthContact/formperma/XZcdkHdHhzwwV7q63olY-G4p1TUOWjQSvMBcK11R_F8';
-  contactArea.append(frame);
-  const privacy = document.getElementById('contact-privacy');
-  if (privacy) privacy.textContent = 'Messages are processed by Zoho Forms and delivered to the contact mailbox. Sending a message does not subscribe you to the newsletter.';
-  const notice = document.getElementById('contact-unavailable');
-  if (notice) notice.textContent = 'If the form does not load or you cannot complete it, please use the email link to get in touch.';
+// The contact form stays off until a verified endpoint and release approval exist.
+const contactForm = document.getElementById('contact-form');
+const contactEnabled = release.contact === true && location.origin === 'https://buildingyourownwealth.com';
+if (contactForm && contactEnabled && /^0x[A-Za-z0-9_-]{10,}$/.test(release.contactSiteKey || '')) {
+  const status = document.getElementById('contact-status');
+  const submit = contactForm.querySelector('button[type=submit]');
+  const fallback = document.getElementById('contact-unavailable');
+  let widget;
+  window.byowContactReady = () => {
+    widget = window.turnstile.render('#contact-turnstile', {sitekey: release.contactSiteKey, action:'contact', 'error-callback': () => {status.textContent='Verification is unavailable. Please use the email link.';}});
+    contactForm.hidden = false; fallback.hidden = true;
+  };
+  const provider = document.createElement('script');
+  provider.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=byowContactReady';
+  provider.async = true; provider.defer = true;
+  provider.onerror = () => {fallback.hidden = false;};
+  document.head.append(provider);
+  contactForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!contactForm.reportValidity()) return;
+    const token = window.turnstile.getResponse(widget);
+    if (!token) {status.textContent='Please complete the verification before sending.'; return;}
+    const data = Object.fromEntries(new FormData(contactForm).entries()); data.token = token;
+    submit.disabled = true; status.textContent='Sending your message…';
+    try {
+      const result = await fetch('/api/contact', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const body = await result.json(); status.textContent = body.message || 'Please try again or email us directly.';
+      if (result.ok) contactForm.reset();
+    } catch {status.textContent='Your message could not be sent. Please email us directly.';}
+    finally {window.turnstile.reset(widget); submit.disabled = false;}
+  });
 }
