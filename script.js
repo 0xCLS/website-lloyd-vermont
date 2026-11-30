@@ -130,6 +130,8 @@ if (contactArea && contactEnabled) {
   frame.referrerPolicy = 'no-referrer';
   frame.src = 'https://forms.zohopublic.com/lloydbuildingyo1/form/BuildingYourOwnWealthContact/formperma/XZcdkHdHhzwwV7q63olY-G4p1TUOWjQSvMBcK11R_F8';
   contactArea.append(frame);
+  const privacy = document.getElementById('contact-privacy');
+  if (privacy) privacy.textContent = 'Messages are processed by Zoho Forms and delivered to the contact mailbox. Sending a message does not subscribe you to the newsletter.';
   const notice = document.getElementById('contact-unavailable');
   if (notice) notice.textContent = 'If the form does not load or you cannot complete it, please use the email link to get in touch.';
 }
