@@ -120,3 +120,5 @@ if (newsletterArea && newsletterEnabled) {
   new MutationObserver(showForm).observe(newsletterArea, { childList: true, subtree: true });
   newsletterArea.append(kit);
 }
+
+// The provider embed remains disabled until its public share URL and delivery are verified.

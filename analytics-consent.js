@@ -26,7 +26,7 @@
   const status = panel.querySelector('[role=status]');
   // Only known pages enter analytics. Query strings, fragments and unknown paths
   // are deliberately excluded; external referrers are omitted rather than invented.
-  const allowedPaths = new Map([['/', '/'], ['/index.html', '/'], ['/about', '/about'], ['/about.html', '/about.html']]);
+  const allowedPaths = new Map([['/', '/'], ['/index.html', '/'], ['/about', '/about'], ['/about.html', '/about.html'], ['/contact', '/contact'], ['/contact.html', '/contact.html']]);
   const path = allowedPaths.get(location.pathname);
   if (!path) return;
   let referrer = '';
