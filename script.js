@@ -121,4 +121,15 @@ if (newsletterArea && newsletterEnabled) {
   newsletterArea.append(kit);
 }
 
-// The provider embed remains disabled until its public share URL and delivery are verified.
+// The provider form is restricted to local testing until the contact release is approved.
+const contactArea = document.getElementById('contact-form');
+const contactEnabled = localTest || (release.contact === true && location.origin === 'https://buildingyourownwealth.com');
+if (contactArea && contactEnabled) {
+  const frame = document.createElement('iframe');
+  frame.title = 'Contact Lloyd A. Vermont Sr.';
+  frame.referrerPolicy = 'no-referrer';
+  frame.src = 'https://forms.zohopublic.com/lloydbuildingyo1/form/BuildingYourOwnWealthContact/formperma/XZcdkHdHhzwwV7q63olY-G4p1TUOWjQSvMBcK11R_F8';
+  contactArea.append(frame);
+  const notice = document.getElementById('contact-unavailable');
+  if (notice) notice.textContent = 'If the form does not load or you cannot complete it, please use the email link to get in touch.';
+}
