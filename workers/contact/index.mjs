@@ -1,4 +1,4 @@
-const DESTINATION = 'contact@buildingyourownwealth.com';
+const DESTINATION = 'tryltd@gmail.com';
 const SENDER = 'website@contact-notify.buildingyourownwealth.com';
 const CATEGORIES = new Set(['General Inquiry', 'Book Inquiry', 'Speaking Engagement', 'Media or Interview Request', 'Other']);
 const MAX_BYTES = 8192;
