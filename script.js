@@ -77,3 +77,79 @@ if (testimonialSlides.length > 0) {
   });
   showTestimonial(0);
 }
+
+// Announce provider feedback without claiming a subscription succeeded ourselves.
+const newsletterArea = document.getElementById('newsletter-signup');
+if (newsletterArea) {
+  const labelProviderFeedback = () => {
+    newsletterArea.querySelectorAll('[data-element="errors"], .formkit-alert-error').forEach((node) => {
+      node.setAttribute('role', 'alert');
+      node.setAttribute('aria-live', 'assertive');
+      node.querySelectorAll('li').forEach((message) => {
+        if (/recaptcha not valid/i.test(message.textContent)) {
+          message.textContent = 'We could not verify your submission. Please try again later.';
+        }
+      });
+    });
+    newsletterArea.querySelectorAll('.formkit-alert-success, [data-element="success-message"]').forEach((node) => {
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+    });
+  };
+  labelProviderFeedback();
+  new MutationObserver(labelProviderFeedback).observe(newsletterArea, { childList: true, subtree: true });
+}
+
+// Local testing is separate from the explicit, default-off production switch.
+const release = window.BYOW_RELEASE || {};
+const localTest = release.localTesting === true && (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+const newsletterEnabled = localTest || (release.newsletter === true && location.origin === 'https://buildingyourownwealth.com');
+if (newsletterArea && newsletterEnabled) {
+  const kit = document.createElement('script');
+  kit.async = true;
+  kit.dataset.uid = 'da43c37dd7';
+  kit.src = 'https://building-your-own-wealth.kit.com/da43c37dd7/index.js';
+  // An archived or unavailable form can still return a successful script response.
+  // Hide the fallback only after Kit has actually rendered a form.
+  const showForm = () => {
+    if (newsletterArea.querySelector('form')) {
+      const notice = document.getElementById('newsletter-availability');
+      if (notice) notice.hidden = true;
+    }
+  };
+  new MutationObserver(showForm).observe(newsletterArea, { childList: true, subtree: true });
+  newsletterArea.append(kit);
+}
+
+// The contact form stays off until a verified endpoint and release approval exist.
+const contactForm = document.getElementById('contact-form');
+const contactEnabled = release.contact === true && location.origin === 'https://buildingyourownwealth.com';
+if (contactForm && contactEnabled && /^0x[A-Za-z0-9_-]{10,}$/.test(release.contactSiteKey || '')) {
+  const status = document.getElementById('contact-status');
+  const submit = contactForm.querySelector('button[type=submit]');
+  const fallback = document.getElementById('contact-unavailable');
+  let widget;
+  window.byowContactReady = () => {
+    widget = window.turnstile.render('#contact-turnstile', {sitekey: release.contactSiteKey, action:'contact', 'error-callback': () => {status.textContent='Verification is unavailable. Please use the email link.';}});
+    contactForm.hidden = false; fallback.hidden = true;
+  };
+  const provider = document.createElement('script');
+  provider.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=byowContactReady';
+  provider.async = true; provider.defer = true;
+  provider.onerror = () => {fallback.hidden = false;};
+  document.head.append(provider);
+  contactForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!contactForm.reportValidity()) return;
+    const token = window.turnstile.getResponse(widget);
+    if (!token) {status.textContent='Please complete the verification before sending.'; return;}
+    const data = Object.fromEntries(new FormData(contactForm).entries()); data.token = token;
+    submit.disabled = true; status.textContent='Sending your message…';
+    try {
+      const result = await fetch('/api/contact', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const body = await result.json(); status.textContent = body.message || 'Please try again or email us directly.';
+      if (result.ok) contactForm.reset();
+    } catch {status.textContent='Your message could not be sent. Please email us directly.';}
+    finally {window.turnstile.reset(widget); submit.disabled = false;}
+  });
+}
