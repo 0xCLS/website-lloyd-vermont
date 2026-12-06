@@ -112,7 +112,7 @@
 .bio-milestone dd{margin:0;color:#353a3f;font-size:1rem;line-height:1.68}
 .bio-book-section{background:#fffdfa;padding:83px 0}
 .bio-book-grid{display:grid;grid-template-columns:170px 1fr;gap:9%;align-items:center;max-width:860px;margin:auto}
-.bio-book-grid img{max-width:170px;box-shadow:10px 13px 22px #2223;transform:rotate(-2deg)}
+.bio-book-grid img{width:100%;max-width:170px;height:auto;box-shadow:10px 13px 22px #2223;transform:rotate(-2deg)}
 .bio-book-grid h2{font-size:clamp(2.2rem,4vw,4.2rem);margin:0 0 17px}
 .bio-book-grid p{line-height:1.8}
 .bio-book-actions{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:22px}
