@@ -221,3 +221,27 @@
 /* Keep the qualifier subordinate to the numerical mentorship statistic. */
 .bio-metric strong{white-space:nowrap}
 .bio-metric strong .bio-metric-qualifier{display:inline;color:inherit;font-size:.42em;letter-spacing:0;margin:0}
+
+/* Service & Ideas: one editorial feature with a quiet writing section. */
+#public-life .service-intro{align-items:start}
+#public-life .service-contributions{background:var(--sand);border:0;margin-top:52px;padding:clamp(28px,4vw,56px)}
+#public-life .service-heading-row{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8%}
+#public-life .service-heading-row h3{font-size:clamp(1.9rem,2.65vw,2.7rem);line-height:1.12;max-width:430px}
+#public-life .service-proposals{border-top:1px solid #c9c0b5;margin-top:32px;padding-top:35px;gap:0}
+#public-life .service-proposals .editorial-item{border:0;margin:0;padding:0;min-width:0}
+#public-life .service-proposals .editorial-item:first-child{padding-right:clamp(24px,4vw,55px)}
+#public-life .service-proposals .editorial-item + .editorial-item{border-left:1px solid #c9c0b5;padding-left:clamp(24px,4vw,55px)}
+#public-life .editorial-item h4{font-size:clamp(1.3rem,1.6vw,1.55rem);letter-spacing:-.03em;line-height:1.2;margin-bottom:20px}
+#public-life .service-number{display:block;color:#a83223;font:italic 2.8rem/1 var(--font-serif);letter-spacing:-.04em;margin-bottom:14px}
+#public-life .service-dash{font-size:0}
+#public-life .service-proposals p{max-width:54ch}
+#public-life .service-writing{display:block;border:0;max-width:760px;margin-top:56px;padding:0}
+#public-life .service-writing h3{font-size:clamp(1.8rem,2.35vw,2.4rem);max-width:none;margin:0 0 22px}
+@media(max-width:800px){
+ #public-life .service-contributions{margin-top:40px}
+ #public-life .service-heading-row{grid-template-columns:1fr;gap:20px}
+ #public-life .service-proposals{grid-template-columns:1fr;gap:30px}
+ #public-life .service-proposals .editorial-item:first-child{padding-right:0}
+ #public-life .service-proposals .editorial-item + .editorial-item{border-left:0;border-top:1px solid #c9c0b5;padding:30px 0 0}
+ #public-life .service-writing{margin-top:44px}
+}
