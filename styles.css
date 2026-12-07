@@ -154,3 +154,33 @@
 .book-principle h3 span{color:var(--red);margin-right:.45em}
 .book-principle p:last-child{margin-bottom:0}
 @media(max-width:800px){.section-intro:has(.editorial-intro){grid-template-columns:1fr}}
+
+/* Biography editorial layout */
+.service-contributions{margin-top:64px}
+.service-contributions .bio-prose h3,.service-writing h3{margin-top:0}
+.service-proposals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
+.service-proposals .editorial-item{margin:18px 0 0;max-width:560px}
+.service-proposals p{font-size:1.045rem;line-height:1.9;margin:0 0 23px}
+.service-proposals p:last-child{margin-bottom:0}
+.service-writing{margin-top:58px}
+.bio-book-grid{grid-template-columns:minmax(180px,280px) minmax(0,1fr);gap:8%;max-width:none;align-items:center}
+.bio-book-grid img{max-width:280px}
+.bio-book-grid>div{max-width:680px}
+.book-principles{grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;margin:64px 0 0}
+.bio-book-section .bio-book-actions{margin-top:38px}
+@media(max-width:800px){
+  .service-contributions{margin-top:52px}
+  .service-proposals{gap:4%}
+  .bio-book-grid{grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:6%}
+  .book-principles{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+}
+@media(max-width:580px){
+  .service-contributions{margin-top:45px}
+  .service-proposals,.book-principles{grid-template-columns:1fr}
+  .service-proposals{gap:10px}
+  .service-writing{margin-top:45px}
+  .bio-book-grid{grid-template-columns:1fr;gap:35px}
+  .bio-book-grid img{width:210px;max-width:70%}
+  .book-principles{margin-top:45px;gap:28px}
+}
+@media(min-width:581px) and (max-width:800px){.book-principle:last-child{grid-column:1 / -1;max-width:720px}}
