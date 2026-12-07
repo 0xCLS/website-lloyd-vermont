@@ -184,3 +184,36 @@
   .book-principles{margin-top:45px;gap:28px}
 }
 @media(min-width:581px) and (max-width:800px){.book-principle:last-child{grid-column:1 / -1;max-width:720px}}
+
+/* Final editorial refinements */
+.service-contributions,.service-writing{border-top:1px solid #d5cec3;padding-top:48px;margin-top:52px}
+.service-heading-row h3,.service-writing h3{font-size:1.5rem;line-height:1.2;max-width:390px;margin:0}
+.service-proposals{margin-top:35px}
+.service-proposals .editorial-item{margin:0;max-width:none;border-top:2px solid var(--red);padding-top:20px}
+.about-grid{grid-template-columns:1.08fr .92fr;gap:8%}
+.about-copy h2{font-size:clamp(2.6rem,4.15vw,4.65rem);max-width:620px}
+.about-copy p{line-height:1.82;margin-bottom:1em}
+.about-photos{align-self:center}
+.legacy-copy h2{font-size:clamp(2.5rem,3.8vw,4.45rem);max-width:610px}
+.legacy-quote{margin:32px 0;padding-left:22px;border-left:2px solid var(--red)}
+.legacy-quote blockquote{font-size:clamp(1.3rem,1.65vw,1.5rem);line-height:1.5}
+.insight-grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-areas:'basics featured' 'legacy featured';align-items:stretch}
+.insight-grid article{min-height:0}
+.insight-grid article:nth-child(1){grid-area:basics}
+.insight-grid article:nth-child(2){grid-area:featured;background:var(--sand);border-color:transparent;justify-content:center;padding:36px clamp(28px,4vw,54px)}
+.insight-grid article:nth-child(3){grid-area:legacy}
+.insight-grid article>span{margin-bottom:20px}
+.insight-grid article p:last-child{margin-bottom:0}
+@media(max-width:800px){
+ .about-grid{grid-template-columns:1fr;gap:30px}
+ .about-copy h2{font-size:clamp(2.6rem,6vw,4.2rem)}
+ .service-heading-row,.service-writing{gap:20px}
+ .service-contributions,.service-writing{padding-top:35px;margin-top:40px}
+ .service-proposals{margin-top:30px}
+}
+@media(max-width:580px){
+ .legacy-copy h2{font-size:clamp(2.4rem,8.2vw,3.3rem)}
+ .insight-grid{grid-template-columns:1fr;grid-template-areas:'basics' 'featured' 'legacy'}
+ .insight-grid article:nth-child(2){padding:28px 25px 33px}
+ .service-proposals{gap:28px}
+}
