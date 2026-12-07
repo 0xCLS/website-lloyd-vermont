@@ -217,3 +217,7 @@
  .insight-grid article:nth-child(2){padding:28px 25px 33px}
  .service-proposals{gap:28px}
 }
+
+/* Keep the qualifier subordinate to the numerical mentorship statistic. */
+.bio-metric strong{white-space:nowrap}
+.bio-metric strong .bio-metric-qualifier{display:inline;color:inherit;font-size:.42em;letter-spacing:0;margin:0}
