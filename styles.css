@@ -245,3 +245,30 @@
  #public-life .service-proposals .editorial-item + .editorial-item{border-left:0;border-top:1px solid #c9c0b5;padding:30px 0 0}
  #public-life .service-writing{margin-top:44px}
 }
+
+/* Capital market engagement */
+.capital-section{background:#faf2e9}
+.capital-intro{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:5%;align-items:center}
+.capital-copy h2{font-size:clamp(2.7rem,4.25vw,4.8rem);margin-bottom:26px}
+.capital-copy h2 em{color:#a83223}
+.capital-copy p{font-size:1.04rem;line-height:1.85;max-width:540px;margin:0}
+.capital-badges{margin:0}
+.capital-badges img{width:100%;height:auto;mix-blend-mode:multiply}
+.capital-badges figcaption{font-size:.72rem;color:#5d6066;text-align:right;margin-top:10px}
+.capital-event{border-top:1px solid #bdaea2;margin-top:46px;padding-top:38px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:6%;align-items:center}
+.capital-banner{display:block}
+.capital-banner img{width:100%;height:auto}
+.capital-event-copy .eyebrow{color:#a83223;margin-bottom:12px}
+.capital-event-copy h3{font-size:clamp(1.6rem,2.25vw,2.3rem);margin:0 0 10px}
+.capital-event-copy p{font-size:1rem;line-height:1.65;margin:0 0 10px}
+.capital-event-copy .text-link{color:#a83223;border-color:currentColor}
+@media(max-width:800px){
+ .capital-intro{grid-template-columns:1fr;gap:28px}
+ .capital-copy{max-width:720px}
+ .capital-badges{max-width:680px}
+ .capital-event{grid-template-columns:1fr;gap:28px;margin-top:35px;padding-top:30px}
+}
+@media(max-width:580px){
+ .capital-copy h2{font-size:clamp(2.4rem,9vw,3.5rem)}
+ .capital-event-copy h3{font-size:1.7rem}
+}
