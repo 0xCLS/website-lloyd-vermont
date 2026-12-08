@@ -254,7 +254,6 @@
 .capital-copy p{font-size:1.04rem;line-height:1.85;max-width:540px;margin:0}
 .capital-badges{margin:0}
 .capital-badges img{width:100%;height:auto}
-.capital-badges figcaption{font-size:.72rem;color:#5d6066;text-align:right;margin-top:10px}
 .capital-event{border-top:1px solid #bdaea2;margin-top:46px;padding-top:38px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:6%;align-items:center}
 .capital-banner{display:block}
 .capital-banner img{width:100%;height:auto}
