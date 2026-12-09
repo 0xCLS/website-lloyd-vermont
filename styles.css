@@ -291,3 +291,36 @@
 .chart-legend span:nth-child(2) { color: #96562a; }
 @media (max-width: 768px) { .calculator-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .calculator-fields, .calculator-results { grid-template-columns: 1fr; } }
+
+/* Book, biography engagement and the compounding illustration */
+.navigation a[aria-current="page"] { color: var(--red); text-decoration: underline; text-underline-offset: .4em; }
+.bio-conclusion { background: #fffdfa; padding: 80px 0; }
+.bio-conclusion h2 em { color: var(--red); }
+.capital-section { padding: clamp(1.5rem, 4vw, 3rem); margin: 4rem 0; }
+.capital-copy h3 { font-size: clamp(2.2rem, 3.7vw, 4rem); margin-bottom: 26px; }
+.capital-copy h3 em { color: #a83223; font-family: var(--font-serif); font-weight: 400; }
+.capital-event-copy h4 { font-size: clamp(1.5rem, 2.25vw, 2.3rem); line-height: 1.2; margin: 0 0 10px; }
+.book-page .bio-book-grid h1 { font-size: clamp(2.8rem, 5vw, 5rem); margin-bottom: 22px; }
+.book-page .book-principles-heading { margin: 4rem 0 0; font-size: clamp(2.2rem, 4vw, 4rem); }
+.book-page .book-principles { margin-top: 2.5rem; }
+.book-page .book-publication { border-top: 1px solid #d9d0c4; margin: 3rem 0 0; padding-top: 1.5rem; }
+.calculator-section { background: #f0e9de; }
+.compound-calculator { margin: 0; background: #fffdfa; border-top: 4px solid var(--red); color: var(--ink); }
+.calculator-intro h2 { font-size: clamp(2.5rem, 4.5vw, 4.5rem); margin: .2rem 0 1rem; }
+.calculator-intro h2 em { color: var(--red); }
+.calculator-fields { gap: 1.25rem; margin: 2rem 0 1rem; }
+.calculator-fields input { border: 1px solid #9e9991; padding: .85rem; background: #fff; border-radius: 0; }
+.calculator-fields input[aria-invalid="true"] { border: 2px solid #a83223; }
+.calculator-results { margin-top: 2rem; }
+.calculator-results span { color: #514e4b; }
+.calculator-results strong { font-size: clamp(1.2rem, 2.5vw, 2.1rem); letter-spacing: -.035em; }
+.chart-wrap { display: grid; grid-template-columns: 5.8rem minmax(0, 1fr); gap: .8rem; margin-top: 2rem; }
+.chart-y-labels { display: flex; height: 220px; flex-direction: column; justify-content: space-between; align-items: end; padding: 0 0 3px; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.chart-main { min-width: 0; }
+.chart-grid { stroke: #b7b4ac; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-x-labels { display: flex; justify-content: space-between; gap: .3rem; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.chart-legend { margin-top: 1rem; }
+.chart-legend span { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink) !important; }
+.chart-legend span::before { content: ""; width: 2rem; border-top: 4px solid #223c36; }
+.chart-legend .legend-contributions::before { border-top: 3px dashed #96562a; }
+@media(max-width:580px) { .bio-conclusion { padding: 60px 0; } .capital-section { margin: 3rem 0; } .chart-wrap { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .45rem; } .chart-y-labels, .chart-x-labels { font-size: .68rem; } .chart-legend { gap: .7rem 1rem; } }
