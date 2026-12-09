@@ -136,3 +136,194 @@
 .carousel-dot.is-current::after{border-color:var(--red);background:var(--red)}
 .carousel-dot:hover::after{border-color:white}
 .site-footer p{color:#b9bbc1}
+
+/* Editorial additions retain the existing typography and palette. */
+.section-intro:has(.editorial-intro){align-items:start;grid-template-columns:1fr 1fr}
+.section-intro .editorial-intro p{max-width:none;margin:0 0 1em;line-height:1.8}
+.section-intro .editorial-intro p:last-child{margin-bottom:0}
+.legacy-quote{margin:30px 0;color:var(--ink)}
+.legacy-quote blockquote{margin:0 0 12px;font:italic 1.35rem/1.5 var(--font-serif)}
+.legacy-quote figcaption{font-size:.8rem;color:var(--muted)}
+.insight-grid p + p,.bio-pillar p + p{margin-top:1em}
+.bio-prose h3{font-size:1.5rem;margin:2em 0 .8em}
+.editorial-item{margin:1.6em 0 2em}
+.editorial-item h4{font-size:1.05rem;line-height:1.4;margin:0 0 .7em;color:var(--ink)}
+.bio-book-grid{align-items:start}
+.book-principles{display:grid;gap:1.5rem;margin:2rem 0}
+.book-principle h3{font-size:1.2rem;line-height:1.3;letter-spacing:-.02em;margin:0 0 .7rem}
+.book-principle h3 span{color:var(--red);margin-right:.45em}
+.book-principle p:last-child{margin-bottom:0}
+@media(max-width:800px){.section-intro:has(.editorial-intro){grid-template-columns:1fr}}
+
+/* Biography editorial layout */
+.service-contributions{margin-top:64px}
+.service-contributions .bio-prose h3,.service-writing h3{margin-top:0}
+.service-proposals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
+.service-proposals .editorial-item{margin:18px 0 0;max-width:560px}
+.service-proposals p{font-size:1.045rem;line-height:1.9;margin:0 0 23px}
+.service-proposals p:last-child{margin-bottom:0}
+.service-writing{margin-top:58px}
+.bio-book-grid{grid-template-columns:minmax(180px,280px) minmax(0,1fr);gap:8%;max-width:none;align-items:center}
+.bio-book-grid img{max-width:280px}
+.bio-book-grid>div{max-width:680px}
+.book-principles{grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;margin:64px 0 0}
+.bio-book-section .bio-book-actions{margin-top:38px}
+@media(max-width:800px){
+  .service-contributions{margin-top:52px}
+  .service-proposals{gap:4%}
+  .bio-book-grid{grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:6%}
+  .book-principles{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+}
+@media(max-width:580px){
+  .service-contributions{margin-top:45px}
+  .service-proposals,.book-principles{grid-template-columns:1fr}
+  .service-proposals{gap:10px}
+  .service-writing{margin-top:45px}
+  .bio-book-grid{grid-template-columns:1fr;gap:35px}
+  .bio-book-grid img{width:210px;max-width:70%}
+  .book-principles{margin-top:45px;gap:28px}
+}
+@media(min-width:581px) and (max-width:800px){.book-principle:last-child{grid-column:1 / -1;max-width:720px}}
+
+/* Final editorial refinements */
+.service-contributions,.service-writing{border-top:1px solid #d5cec3;padding-top:48px;margin-top:52px}
+.service-heading-row h3,.service-writing h3{font-size:1.5rem;line-height:1.2;max-width:390px;margin:0}
+.service-proposals{margin-top:35px}
+.service-proposals .editorial-item{margin:0;max-width:none;border-top:2px solid var(--red);padding-top:20px}
+.about-grid{grid-template-columns:1.08fr .92fr;gap:8%}
+.about-copy h2{font-size:clamp(2.6rem,4.15vw,4.65rem);max-width:620px}
+.about-copy p{line-height:1.82;margin-bottom:1em}
+.about-photos{align-self:center}
+.legacy-copy h2{font-size:clamp(2.5rem,3.8vw,4.45rem);max-width:610px}
+.legacy-quote{margin:32px 0;padding-left:22px;border-left:2px solid var(--red)}
+.legacy-quote blockquote{font-size:clamp(1.3rem,1.65vw,1.5rem);line-height:1.5}
+.insight-grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-areas:'basics featured' 'legacy featured';align-items:stretch}
+.insight-grid article{min-height:0}
+.insight-grid article:nth-child(1){grid-area:basics}
+.insight-grid article:nth-child(2){grid-area:featured;background:var(--sand);border-color:transparent;justify-content:center;padding:36px clamp(28px,4vw,54px)}
+.insight-grid article:nth-child(3){grid-area:legacy}
+.insight-grid article>span{margin-bottom:20px}
+.insight-grid article p:last-child{margin-bottom:0}
+@media(max-width:800px){
+ .about-grid{grid-template-columns:1fr;gap:30px}
+ .about-copy h2{font-size:clamp(2.6rem,6vw,4.2rem)}
+ .service-heading-row,.service-writing{gap:20px}
+ .service-contributions,.service-writing{padding-top:35px;margin-top:40px}
+ .service-proposals{margin-top:30px}
+}
+@media(max-width:580px){
+ .legacy-copy h2{font-size:clamp(2.4rem,8.2vw,3.3rem)}
+ .insight-grid{grid-template-columns:1fr;grid-template-areas:'basics' 'featured' 'legacy'}
+ .insight-grid article:nth-child(2){padding:28px 25px 33px}
+ .service-proposals{gap:28px}
+}
+
+/* Keep the qualifier subordinate to the numerical mentorship statistic. */
+.bio-metric strong{white-space:nowrap}
+.bio-metric strong .bio-metric-qualifier{display:inline;color:inherit;font-size:.42em;letter-spacing:0;margin:0}
+
+/* Service & Ideas: one editorial feature with a quiet writing section. */
+#public-life .service-intro{align-items:start}
+#public-life .service-contributions{background:var(--sand);border:0;margin-top:52px;padding:clamp(28px,4vw,56px)}
+#public-life .service-heading-row{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8%}
+#public-life .service-heading-row h3{font-size:clamp(1.9rem,2.65vw,2.7rem);line-height:1.12;max-width:430px}
+#public-life .service-proposals{border-top:1px solid #c9c0b5;margin-top:32px;padding-top:35px;gap:0}
+#public-life .service-proposals .editorial-item{border:0;margin:0;padding:0;min-width:0}
+#public-life .service-proposals .editorial-item:first-child{padding-right:clamp(24px,4vw,55px)}
+#public-life .service-proposals .editorial-item + .editorial-item{border-left:1px solid #c9c0b5;padding-left:clamp(24px,4vw,55px)}
+#public-life .editorial-item h4{font-size:clamp(1.3rem,1.6vw,1.55rem);letter-spacing:-.03em;line-height:1.2;margin-bottom:20px}
+#public-life .service-number{display:block;color:#a83223;font:italic 2.8rem/1 var(--font-serif);letter-spacing:-.04em;margin-bottom:14px}
+#public-life .service-dash{font-size:0}
+#public-life .service-proposals p{max-width:54ch}
+#public-life .service-writing{display:block;border:0;max-width:760px;margin-top:56px;padding:0}
+#public-life .service-writing h3{font-size:clamp(1.8rem,2.35vw,2.4rem);max-width:none;margin:0 0 22px}
+@media(max-width:800px){
+ #public-life .service-contributions{margin-top:40px}
+ #public-life .service-heading-row{grid-template-columns:1fr;gap:20px}
+ #public-life .service-proposals{grid-template-columns:1fr;gap:30px}
+ #public-life .service-proposals .editorial-item:first-child{padding-right:0}
+ #public-life .service-proposals .editorial-item + .editorial-item{border-left:0;border-top:1px solid #c9c0b5;padding:30px 0 0}
+ #public-life .service-writing{margin-top:44px}
+}
+
+/* Capital market engagement */
+.capital-section{background:#faf2e9}
+.capital-intro{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:5%;align-items:center}
+.capital-copy h2{font-size:clamp(2.7rem,4.25vw,4.8rem);margin-bottom:26px}
+.capital-copy h2 em{color:#a83223}
+.capital-copy p{font-size:1.04rem;line-height:1.85;max-width:540px;margin:0}
+.capital-badges{margin:0}
+.capital-badges img{width:100%;height:auto}
+.capital-event{border-top:1px solid #bdaea2;margin-top:46px;padding-top:38px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:6%;align-items:center}
+.capital-banner{display:block}
+.capital-banner img{width:100%;height:auto}
+.capital-event-copy .eyebrow{color:#a83223;margin-bottom:12px}
+.capital-event-copy h3{font-size:clamp(1.6rem,2.25vw,2.3rem);margin:0 0 10px}
+.capital-event-copy p{font-size:1rem;line-height:1.65;margin:0 0 10px}
+.capital-event-copy .text-link{color:#a83223;border-color:currentColor}
+@media(max-width:800px){
+ .capital-intro{grid-template-columns:1fr;gap:28px}
+ .capital-copy{max-width:720px}
+ .capital-badges{max-width:680px}
+ .capital-event{grid-template-columns:1fr;gap:28px;margin-top:35px;padding-top:30px}
+}
+@media(max-width:580px){
+ .capital-copy h2{font-size:clamp(2.4rem,9vw,3.5rem)}
+ .capital-event-copy h3{font-size:1.7rem}
+}
+
+/* Educational compounding illustration */
+.compound-calculator { margin-top: 5rem; padding: clamp(1.5rem, 4vw, 3.5rem); background: #f4efe6; border-top: 3px solid #b77a4b; color: #203a34; }
+.calculator-intro { max-width: 48rem; }
+.calculator-intro h3 { font-family: Georgia, serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 400; margin: .6rem 0; }
+.calculator-fields, .calculator-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.calculator-fields label { display: grid; gap: .5rem; font-weight: 600; font-size: .9rem; }
+.calculator-fields input { width: 100%; min-width: 0; padding: .75rem; border: 1px solid #82928a; background: #fff; color: #203a34; font: inherit; }
+.calculator-fields input:focus-visible, .compound-calculator button:focus-visible { outline: 3px solid #ad6536; outline-offset: 3px; }
+.calculator-hint { font-size: .86rem; line-height: 1.6; max-width: 70rem; }
+#calculator-error { color: #912e22; font-weight: 600; }
+.calculator-results { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #aeb7ad; padding-top: 1.5rem; }
+.calculator-results div { display: grid; gap: .4rem; }
+.calculator-results span { font-size: .85rem; }
+.calculator-results strong { font-size: clamp(1.1rem, 2vw, 1.7rem); overflow-wrap: anywhere; }
+#calc-chart { display: block; width: 100%; height: 220px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: .85rem; }
+.chart-legend span:nth-child(2) { color: #96562a; }
+@media (max-width: 768px) { .calculator-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .calculator-fields, .calculator-results { grid-template-columns: 1fr; } }
+
+/* Book, biography engagement and the compounding illustration */
+.navigation a[aria-current="page"] { color: var(--red); text-decoration: underline; text-underline-offset: .4em; }
+.capital-section { padding: 99px 0; }
+.capital-copy h2 { font-size: clamp(2.2rem, 3.7vw, 4rem); margin-bottom: 26px; }
+.capital-copy h2 em { color: #a83223; font-family: var(--font-serif); font-weight: 400; }
+.capital-event-copy h3 { font-size: clamp(1.5rem, 2.25vw, 2.3rem); line-height: 1.2; margin: 0 0 10px; }
+.book-page .bio-book-grid h1 { font-size: clamp(2.8rem, 5vw, 5rem); margin-bottom: 22px; }
+.book-page .book-principles-heading { margin: 4rem 0 0; font-size: clamp(2.2rem, 4vw, 4rem); }
+.book-page .book-principles { margin-top: 2.5rem; }
+.book-page .book-publication { border-top: 1px solid #d9d0c4; margin: 3rem 0 0; padding-top: 1.5rem; }
+.calculator-section { background: #f0e9de; }
+.compound-calculator { margin: 0; background: #fffdfa; border-top: 4px solid var(--red); color: var(--ink); }
+.calculator-intro h2 { font-size: clamp(2.5rem, 4.5vw, 4.5rem); margin: .2rem 0 1rem; }
+.calculator-intro h2 em { color: var(--red); }
+.calculator-fields { gap: 1.25rem; margin: 2rem 0 1rem; }
+.calculator-fields input { border: 1px solid #9e9991; padding: .85rem; background: #fff; border-radius: 0; }
+.calculator-fields input[aria-invalid="true"] { border: 2px solid #a83223; }
+.calculator-results { margin-top: 2rem; }
+.calculator-results span { color: #514e4b; }
+.calculator-results strong { font-size: clamp(1.2rem, 2.5vw, 2.1rem); letter-spacing: -.035em; }
+.chart-wrap { display: grid; grid-template-columns: 5.8rem minmax(0, 1fr); gap: .8rem; margin-top: 2rem; }
+.chart-y-labels { display: flex; height: 220px; flex-direction: column; justify-content: space-between; align-items: end; padding: 0 0 3px; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.chart-main { min-width: 0; }
+.chart-grid { stroke: #b7b4ac; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-x-labels { display: flex; justify-content: space-between; gap: .3rem; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.chart-legend { margin-top: 1rem; }
+.chart-legend span { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink) !important; }
+.chart-legend span::before { content: ""; width: 2rem; border-top: 4px solid #223c36; }
+.chart-legend .legend-contributions::before { border-top: 3px dashed #96562a; }
+@media(max-width:580px) { .chart-wrap { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .45rem; } .chart-y-labels, .chart-x-labels { font-size: .68rem; } .chart-legend { gap: .7rem 1rem; } }
+
+.book-page .bio-book-section { padding-top: 0; }
+.book-page .bio-back-row { padding: 28px 0 64px; }
+@media(max-width:800px) { .capital-section { padding: 72px 0; } }
+@media(max-width:580px) { .capital-section { padding: 64px 0; } .book-page .bio-back-row { padding: 20px 0 44px; } }

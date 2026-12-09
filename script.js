@@ -77,3 +77,43 @@ if (testimonialSlides.length > 0) {
   });
   showTestimonial(0);
 }
+
+const compoundForm = document.getElementById('compound-form');
+if (compoundForm) {
+  const formatAmount = value => new Intl.NumberFormat(undefined, Math.abs(value) >= 1e15 ? { notation: 'scientific', maximumFractionDigits: 6 } : { maximumFractionDigits: 2 }).format(value);
+  const updateCalculator = () => {
+    const fields = ['start', 'monthly', 'rate', 'years'].map(name => compoundForm.elements[name]);
+    const error = document.getElementById('calculator-error');
+    fields.forEach(field => field.setAttribute('aria-invalid', String(!field.validity.valid || field.value.trim() === '')));
+    if (fields.some(field => field.getAttribute('aria-invalid') === 'true')) {
+      error.textContent = 'Enter a valid value within the stated limits for each field.';
+      document.getElementById('calculator-results').hidden = true;
+      return;
+    }
+    error.textContent = '';
+    const [start, monthly, rate, years] = fields.map(field => Number(field.value));
+    const monthlyRate = Math.expm1(Math.log1p(rate / 100) / 12);
+    let value = start;
+    const values = [start], contributions = [start];
+    for (let month = 1; month <= years * 12; month++) {
+      value = value * (1 + monthlyRate) + monthly;
+      if (month % 12 === 0) { values.push(value); contributions.push(start + monthly * month); }
+    }
+    const total = start + monthly * years * 12;
+    document.getElementById('calc-ending').textContent = formatAmount(value);
+    document.getElementById('calc-contributions').textContent = formatAmount(total);
+    document.getElementById('calc-growth').textContent = formatAmount(value - total);
+    const max = Math.max(1, ...values, ...contributions);
+    const points = series => series.map((v, i) => `${i * 600 / years},${210 - v / max * 200}`).join(' ');
+    const axisFormat = number => new Intl.NumberFormat(undefined, number >= 1e12 ? { notation: 'scientific', maximumFractionDigits: 2 } : { notation: 'compact', maximumFractionDigits: 2 }).format(number);
+    document.getElementById('chart-max').textContent = axisFormat(max);
+    document.getElementById('chart-mid').textContent = axisFormat(max / 2);
+    document.getElementById('chart-year-mid').textContent = `Year ${years / 2}`;
+    document.getElementById('chart-year-end').textContent = `Year ${years}`;
+    document.getElementById('chart-value').setAttribute('points', points(values));
+    document.getElementById('chart-contributions').setAttribute('points', points(contributions));
+    document.getElementById('calculator-results').hidden = false;
+  };
+  compoundForm.addEventListener('submit', event => { event.preventDefault(); updateCalculator(); });
+  updateCalculator();
+}
