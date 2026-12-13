@@ -348,3 +348,11 @@
   .insight-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-areas: 'basics featured' 'legacy featured'; }
   .insight-grid article:nth-child(2) { display: block; }
 }
+/* Biography philosophy: two paired principles and a full-width legacy. */
+.bio-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.bio-pillar { min-height: 0; }
+.bio-pillar:last-child { grid-column: 1 / -1; }
+.legacy-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.bio-pillar .legacy-columns p + p { margin-top: 0; }
+@media (max-width: 800px) { .legacy-columns { grid-template-columns: 1fr; gap: 1em; } }
+@media (max-width: 580px) { .bio-pillars { grid-template-columns: 1fr; } }
