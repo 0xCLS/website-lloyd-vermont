@@ -368,3 +368,7 @@
 @media (min-width: 581px) {
   .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Show the complete approved family artwork, including its motto ribbon. */
+.emblem-window { aspect-ratio: auto; overflow: visible; }
+.emblem-window img { width: 100%; height: auto; object-fit: contain; }
