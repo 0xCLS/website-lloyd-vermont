@@ -372,3 +372,46 @@
 /* Show the complete approved family artwork, including its motto ribbon. */
 .emblem-window { aspect-ratio: auto; overflow: visible; }
 .emblem-window img { width: 100%; height: auto; object-fit: contain; }
+
+/* Homepage editorial hierarchy: ownership and author introduction. */
+.ownership-principle .ownership-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: .7rem; margin-bottom: .7rem; }
+.ownership-principle .principle-icon { font-size: 1.6rem; margin: 0; }
+.ownership-principle .ownership-header h3 { margin: 0; }
+.ownership-principle .hypes-intro { margin: 1.7rem 0 0; color: var(--ink); font-size: 1.15rem; font-weight: 800; }
+.ownership-principle .ownership-hypes { list-style: none; gap: 0; margin: 1.6rem 0 0; padding: 0; }
+.ownership-hypes li { min-width: 0; padding: 0 1.5rem; }
+.ownership-hypes li:first-child { padding-left: 0; }
+.ownership-hypes li + li { border-left: 1px solid #dfdbd3; }
+.ownership-hypes .hype-number { color: var(--red); font: 400 2rem/1 var(--font-serif); margin-bottom: .75rem; }
+.ownership-hypes .hype-label { display: block; color: #796b62; font-size: .67rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; margin-bottom: .35rem; }
+.ownership-hypes h4 { font-size: 1.04rem; line-height: 1.35; margin: 0 0 .8rem; }
+.ownership-hypes p + p { margin-top: .8rem; }
+.ownership-conclusion { border-top: 1px solid #dfdbd3; margin-top: 1.75rem; padding-top: 1.35rem; }
+.ownership-conclusion p { max-width: 76ch; }
+.ownership-conclusion .text-link { margin-top: 1rem; }
+.about-section .about-intro-grid { align-items: start; }
+.about-section .about-copy h2 { font-size: clamp(2.5rem, 3.5vw, 3.8rem); }
+.about-section .about-photos { position: relative; top: auto; align-self: start; }
+.membership-feature { display: flex; align-items: center; gap: 1.2rem; border-block: 1px solid #d8d1c7; margin: 1.5rem 0; padding: 1rem 0; }
+.membership-feature strong { font: italic 1.7rem/1.1 var(--font-serif); color: var(--red); white-space: nowrap; }
+.membership-feature span { font-size: .72rem; line-height: 1.5; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.home-contributions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid #d8d1c7; }
+.home-contributions article + article { border-left: 1px solid #d8d1c7; padding-left: 3rem; }
+.home-contributions h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.02em; }
+.home-contributions h3 span { color: var(--red); margin-right: .45rem; }
+.home-contributions p, .about-closing p { font-size: 1.04rem; line-height: 1.82; }
+.about-closing { max-width: 76ch; margin-top: 2.5rem; }
+@media (max-width: 800px) {
+  .ownership-hypes li { padding: 1.35rem 0 0; }
+  .ownership-hypes li:first-child { padding-top: 0; }
+  .ownership-hypes li + li { border-left: 0; border-top: 1px solid #dfdbd3; margin-top: 1.35rem; }
+  .about-section .about-photos { margin-inline: auto; }
+  .home-contributions { gap: 1.8rem; }
+  .home-contributions article + article { padding-left: 1.8rem; }
+}
+@media (max-width: 580px) {
+  .home-contributions { grid-template-columns: 1fr; gap: 1.5rem; margin-top: 2.5rem; }
+  .home-contributions article + article { border-left: 0; border-top: 1px solid #d8d1c7; padding: 1.5rem 0 0; }
+  .membership-feature strong { font-size: 1.4rem; }
+}
+.about-section .about-photos { min-height: 0; }
