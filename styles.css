@@ -415,3 +415,36 @@
   .membership-feature strong { font-size: 1.4rem; }
 }
 .about-section .about-photos { min-height: 0; }
+
+/* Editorial research rows and legacy closing. */
+.home-contributions { display: block; margin-top: 3.5rem; padding-top: 0; border-top: 0; }
+.home-contributions .contributions-title { font-size: clamp(1.7rem, 2.6vw, 2.4rem); margin: 0 0 1.5rem; }
+.home-contributions article, .home-contributions article + article { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 3rem; border: 0; border-top: 1px solid #d8d1c7; padding: 1.75rem 0; }
+.home-contributions h4 { font-size: 1.2rem; line-height: 1.3; margin: 0; }
+.home-contributions h4 span { color: var(--red); margin-right: .45rem; }
+.contribution-copy { max-width: 70ch; }
+.contribution-copy p:last-child { margin-bottom: 0; }
+.submission-title { color: var(--ink); font-weight: 700; }
+.about-closing { max-width: none; margin-top: 2.25rem; }
+.about-closing > h3 { font-size: clamp(2rem, 3.5vw, 3.4rem); margin: 0 0 1.8rem; }
+.about-closing > h3 em { font-family: var(--font-serif); font-weight: 400; letter-spacing: -.045em; }
+.closing-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 3rem; }
+.closing-columns h4 { font-size: 1.05rem; line-height: 1.35; margin: 0 0 .8rem; }
+@media (max-width: 800px) {
+  .home-contributions article, .home-contributions article + article { grid-template-columns: 1fr; gap: .9rem; }
+  .closing-columns { grid-template-columns: 1fr; gap: .8rem; }
+}
+
+/* A stable sticky header, with a solid fallback and room for fragment and focus targets. */
+html { scroll-padding-top: 104px; }
+.site-header, .bio-page .site-header { position: sticky; top: 0; z-index: 100; background: var(--paper); }
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .site-header, .bio-page .site-header { background: rgba(242, 238, 231, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+}
+:focus { scroll-margin-top: 104px; }
+.skip-link:focus { position: fixed; top: 10px; z-index: 110; }
+@media (max-width: 800px) {
+  html { scroll-padding-top: 92px; }
+  :focus { scroll-margin-top: 92px; }
+  .navigation { top: 100%; max-height: calc(100vh - 76px); overflow-y: auto; }
+}
