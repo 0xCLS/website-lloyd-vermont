@@ -356,3 +356,15 @@
 .bio-pillar .legacy-columns p + p { margin-top: 0; }
 @media (max-width: 800px) { .legacy-columns { grid-template-columns: 1fr; gap: 1em; } }
 @media (max-width: 580px) { .bio-pillars { grid-template-columns: 1fr; } }
+
+/* Review 8: keep the longer ownership discussion readable without changing the other principles. */
+.principles .ownership-principle { grid-column: 1 / -1; }
+.ownership-principle > p { max-width: 76ch; }
+.ownership-principle > p + p { margin-top: 1rem; }
+.ownership-hypes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 1.25rem 0 0; padding-left: 1.5rem; }
+.ownership-hypes li { padding-left: .25rem; color: var(--muted); font-size: .93rem; line-height: 1.7; }
+.ownership-hypes li::marker { color: var(--red); font-weight: 800; }
+@media (max-width: 800px) { .ownership-hypes { grid-template-columns: 1fr; gap: 1rem; } }
+@media (min-width: 581px) {
+  .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
