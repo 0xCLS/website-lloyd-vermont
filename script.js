@@ -127,7 +127,7 @@ if (contactForm && contactEnabled && /^0x[A-Za-z0-9_-]{10,}$/.test(release.conta
   const fallback = document.getElementById('contact-unavailable');
   let widget;
   window.byowContactReady = () => {
-    widget = window.turnstile.render('#contact-turnstile', {sitekey: release.contactSiteKey, action:'contact', 'error-callback': () => {status.textContent='Verification is unavailable. Please use the email link.';}});
+    widget = window.turnstile.render('#contact-turnstile', {sitekey: release.contactSiteKey, action:'contact', 'error-callback': () => {status.textContent='Verification is temporarily unavailable. Please try again later.';}});
     contactForm.hidden = false; fallback.hidden = true;
   };
   const provider = document.createElement('script');
@@ -144,9 +144,9 @@ if (contactForm && contactEnabled && /^0x[A-Za-z0-9_-]{10,}$/.test(release.conta
     submit.disabled = true; status.textContent='Sending your message…';
     try {
       const result = await fetch('/api/contact', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-      const body = await result.json(); status.textContent = body.message || 'Please try again or email us directly.';
+      const body = await result.json(); status.textContent = body.message || 'Please try again later.';
       if (result.ok) contactForm.reset();
-    } catch {status.textContent='Your message could not be sent. Please email us directly.';}
+    } catch {status.textContent='Your message could not be sent. Please try again later.';}
     finally {window.turnstile.reset(widget); submit.disabled = false;}
   });
 }
