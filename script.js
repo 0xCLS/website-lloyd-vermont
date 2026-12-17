@@ -24,6 +24,8 @@ document.addEventListener('keydown', event => {
 
 
 // V5 testimonial carousel: intentional navigation only; no autoplay while reading.
+const ICON_PLUS = '<span class="icon-slot" aria-hidden="true"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v11M2.5 8h11"/></svg></span>';
+const ICON_MINUS = '<span class="icon-slot" aria-hidden="true"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h11"/></svg></span>';
 const testimonialSlides = Array.from(document.querySelectorAll('.testimonial-slides .testimonial'));
 if (testimonialSlides.length > 0) {
   const dots = Array.from(document.querySelectorAll('.carousel-dot'));
@@ -35,10 +37,11 @@ if (testimonialSlides.length > 0) {
     const full = slide.querySelector('.full-testimonial');
     const excerpt = slide.querySelector('.testimonial-excerpt');
     const button = slide.querySelector('.testimonial-expand');
+    if (!full || !button) return;  // complete testimonials have nothing to expand
     full.hidden = true;
     excerpt.hidden = false;
     button.setAttribute('aria-expanded', 'false');
-    button.innerHTML = (slide.dataset.testimonialIndex === '2' ? 'Read the full commentary' : 'Read the full testimonial') + ' <span aria-hidden="true">+</span>';
+    button.innerHTML = (slide.dataset.testimonialIndex === '2' ? 'Read the full commentary' : 'Read the full testimonial') + ' ' + ICON_PLUS;
   }
   function showTestimonial(index) {
     activeIndex = (index + testimonialSlides.length) % testimonialSlides.length;
@@ -56,7 +59,9 @@ if (testimonialSlides.length > 0) {
   document.getElementById('testimonial-next').addEventListener('click', () => showTestimonial(activeIndex + 1));
   dots.forEach((dot, i) => dot.addEventListener('click', () => showTestimonial(i)));
   testimonialSlides.forEach(slide => {
-    slide.querySelector('.testimonial-expand').addEventListener('click', () => {
+    const expand = slide.querySelector('.testimonial-expand');
+    if (!expand) return;
+    expand.addEventListener('click', () => {
       const full = slide.querySelector('.full-testimonial');
       const excerpt = slide.querySelector('.testimonial-excerpt');
       const button = slide.querySelector('.testimonial-expand');
@@ -64,8 +69,8 @@ if (testimonialSlides.length > 0) {
       full.hidden = !expanding;
       excerpt.hidden = expanding;
       button.setAttribute('aria-expanded', String(expanding));
-      button.innerHTML = expanding ? 'Show less <span aria-hidden="true">−</span>' :
-        (slide.dataset.testimonialIndex === '2' ? 'Read the full commentary' : 'Read the full testimonial') + ' <span aria-hidden="true">+</span>';
+      button.innerHTML = expanding ? 'Show less ' + ICON_MINUS :
+        (slide.dataset.testimonialIndex === '2' ? 'Read the full commentary' : 'Read the full testimonial') + ' ' + ICON_PLUS;
     });
   });
   carousel.addEventListener('keydown', event => {
