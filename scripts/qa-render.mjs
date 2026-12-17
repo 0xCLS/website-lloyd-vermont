@@ -184,10 +184,12 @@ for (const pg of PAGES) {
       else {
         const ring = await evalJS(`(()=>{const s=getComputedStyle(document.activeElement);return {style:s.outlineStyle,w:parseFloat(s.outlineWidth)}})()`);
         if (ring.style === 'none' || ring.w < 2) fail(k, 'no visible focus ring on the select');
-        for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
-        await sleep(150);
+        // type-ahead ("B" selects "Book Inquiry") works on a closed native select on every platform; ArrowDown opens the popup on macOS
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'b', code: 'KeyB', text: 'b', unmodifiedText: 'b', windowsVirtualKeyCode: 66 });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'b', code: 'KeyB', windowsVirtualKeyCode: 66 });
+        await sleep(200);
         const v = await evalJS(`document.querySelector('#contact-category').value`);
-        if (!v) fail(k, 'ArrowDown did not change the select value');
+        if (v !== 'Book Inquiry') fail(k, `keyboard type-ahead did not select "Book Inquiry" (value: ${JSON.stringify(v)})`);
         await evalJS(`document.querySelector('#contact-category').selectedIndex=0;true`);
       }
     }
@@ -214,6 +216,8 @@ for (const pg of PAGES) {
       }
     }
 
+    // keyboard checks scroll the page; the sticky header would otherwise be captured mid-page
+    await evalJS(`document.activeElement&&document.activeElement.blur&&document.activeElement.blur();window.scrollTo(0,0);true`); await sleep(300);
     const lm = await send('Page.getLayoutMetrics');
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(Math.ceil(lm.cssContentSize.height), 5000), scale: 1 } });
     writeFileSync(join(outDir, `${k}.png`), Buffer.from(shot.data, 'base64'));
