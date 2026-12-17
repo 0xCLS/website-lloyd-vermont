@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Click-to-load protection check for the newsletter signup, in real Chrome over the DevTools protocol.
 //   node scripts/newsletter-gate-check.mjs            build dist/, serve it locally with the local-testing switch on, check the gate
-//   node scripts/newsletter-gate-check.mjs --live     check production, where the newsletter must be OFF (no gate, no Kit, no Google)
+//   node scripts/newsletter-gate-check.mjs --live     check production: switch OFF = no gate/Kit/Google; switch ON = click-to-load gate, nothing before the click, Kit after it, never any Google Analytics
 // It never submits the form. Network requests are recorded from the first byte, so "nothing before the click" is proven, not assumed.
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -44,25 +44,32 @@ await send('Page.navigate', { url: base + '/' }); await sleep(3000);
 await ev(`document.querySelector('#newsletter').scrollIntoView()`); await sleep(500);
 const gate = await ev(`(()=>{const g=document.querySelector('.signup-gate');return g?{text:g.innerText,btn:!!g.querySelector('button'),hidden:g.hidden}:null})()`);
 const soon = await ev(`(document.querySelector('#newsletter-availability')||{}).hidden===false`);
-if (live) {
+const flagOn = live && /newsletter:\s*true/.test(await (await fetch(base + '/release-config.js', { cache: 'no-store' })).text());
+const label = live ? 'production' : 'local';
+if (live && !flagOn) {
   ok(!gate, 'production: no signup gate is rendered while the newsletter switch is off');
   ok(soon, 'production: "coming soon" notice is shown');
   ok(third(KIT).length === 0 && third(RECAPTCHA).length === 0, 'production: no request to Kit or reCAPTCHA');
   ok(third(GA).length === 0, 'production: no request to Google Tag Manager/Analytics before consent');
 } else {
-  ok(gate && gate.btn, 'local: click-to-load gate with a "Show the signup form" button is shown');
-  ok(gate && /Kit/.test(gate.text) && /Google reCAPTCHA/.test(gate.text) && /Nothing is loaded until you choose/.test(gate.text), 'local: gate names Kit and reCAPTCHA and says nothing loads until you choose');
-  ok(third(KIT).length === 0 && third(RECAPTCHA).length === 0, 'local: no request to Kit or reCAPTCHA before the click');
-  ok(third(GA).length === 0, 'local: no request to Google Tag Manager/Analytics before any analytics choice');
+  ok(gate && gate.btn, `${label}: click-to-load gate with a "Show the signup form" button is shown`);
+  ok(gate && /Kit/.test(gate.text) && /Google reCAPTCHA/.test(gate.text) && /Nothing is loaded until you choose/.test(gate.text), `${label}: gate names Kit and reCAPTCHA and says nothing loads until you choose`);
+  ok(third(KIT).length === 0 && third(RECAPTCHA).length === 0, `${label}: no request to Kit or reCAPTCHA before the click`);
+  ok(third(GA).length === 0, `${label}: no request to Google Tag Manager/Analytics before any analytics choice`);
   const mark = urls.length;
   await ev(`document.querySelector('.signup-gate button').click()`); await sleep(6000);
   const after = urls.slice(mark);
-  ok(after.some(u => /building-your-own-wealth\.kit\.com\/da43c37dd7\/index\.js/.test(u)), 'local: after the click the Kit embed for form da43c37dd7 is requested');
-  ok(!after.some(u => GA.test(u)), 'local: loading the signup form makes no Google Tag Manager/Analytics request');
-  ok(!(await ev(`document.cookie`)).includes('_ga'), 'local: no Google Analytics cookie');
+  ok(after.some(u => /building-your-own-wealth\.kit\.com\/da43c37dd7\/index\.js/.test(u)), `${label}: after the click the Kit embed for form da43c37dd7 is requested`);
+  ok(!after.some(u => GA.test(u)), `${label}: loading the signup form makes no Google Tag Manager/Analytics request`);
+  ok(!(await ev(`document.cookie`)).includes('_ga'), `${label}: no Google Analytics cookie`);
   const f = await ev(`(()=>{const f=document.querySelector('#newsletter-signup form');return f?{email:!!f.querySelector('[name=email_address]'),name:!!f.querySelector('[name="fields[first_name]"]'),text:f.innerText}:null})()`);
-  ok(f && f.email && f.name, 'local: form has Email Address and First Name fields');
-  ok(f && /By subscribing, you agree to receive book and financial education updates from Lloyd A\. Vermont Sr\. Confirm your subscription by email\. Unsubscribe at any time\./.test(f.text), 'local: consent language is shown with the form');
+  ok(f && f.email && f.name, `${label}: form has Email Address and First Name fields`);
+  ok(f && /By subscribing, you agree to receive book and financial education updates from Lloyd A\. Vermont Sr\. Confirm your subscription by email\. Unsubscribe at any time\./.test(f.text), `${label}: consent language is shown with the form`);
+}
+if (live) {
+  const page = await fetch(base + '/newsletter-confirmed', { redirect: 'manual' }); const html = await page.text();
+  ok(page.status === 200 && /Thank you for <em>joining us\.<\/em>/.test(html), `${label}: /newsletter-confirmed is served with the refined page`);
+  ok(/name="robots" content="noindex,nofollow"/.test(html) && !/<script/i.test(html), `${label}: /newsletter-confirmed is noindex and has no scripts`);
 }
 chrome.kill(); server?.close();
 if (failures.length) { console.error(`\n${failures.length} FAILURE(S)`); process.exit(1); }
