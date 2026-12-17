@@ -12,7 +12,7 @@ const sh = (args, cwd = root) => spawnSync('sh', args, {cwd, encoding: 'utf8'});
 const sandbox = () => {
   const dir = mkdtempSync(join(tmpdir(), 'byow-rel-'));
   for (const f of ['privacy.html', 'sitemap.xml', 'release-config.js', 'contact.html', '_redirects', 'newsletter-confirmed.html', 'analytics-consent.js']) { try { cpSync(join(root, f), join(dir, f)); } catch {} }
-  writeFileSync(join(dir, 'release-config.js'), read('release-config.js').replace(/contact:\s*true/, 'contact: false'));
+  writeFileSync(join(dir, 'release-config.js'), read('release-config.js').replace(/(contact|newsletter|analytics):\s*true/g, '$1: false'));
   writeFileSync(join(dir, '_redirects'), '/contact / 302\n/contact.html / 302\n');
   mkdirSync(join(dir, 'scripts')); for (const f of ['check-release.sh', 'check-privacy-ready.sh', 'prepare-release-candidate.sh']) cpSync(join(root, 'scripts', f), join(dir, 'scripts', f));
   return dir;
