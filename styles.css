@@ -465,6 +465,35 @@ html { scroll-padding-top: 104px; }
 .analytics-choice{position:fixed;z-index:1000;bottom:0;right:0;max-width:32rem;padding:1rem;background:#fffefb;color:#151a21;border:2px solid #151a21;box-shadow:0 2px 10px #0003}.analytics-choice p{color:#151a21;margin:0 0 .6rem}.analytics-choice button{min-height:44px;padding:.5rem .8rem;background:#151a21;color:white;border:1px solid #151a21}.analytics-choice button+button{background:#fffefb;color:#151a21}
 /* Click-to-load newsletter signup: nothing from Kit or Google loads until the visitor asks for the form. */
 .signup-gate .button{margin-top:6px;cursor:pointer}.signup-gate .button:disabled{opacity:.7;cursor:progress}.signup-gate[hidden]{display:none}
-/* Privacy notice (draft until approved). */
-.privacy-main{padding:clamp(56px,7vw,96px) 0}.privacy-wrap{max-width:860px}.privacy-wrap h1{font-size:clamp(2.4rem,5vw,4rem)}.privacy-wrap h2{font-size:1.6rem;margin:2.4rem 0 .8rem;letter-spacing:-.02em}.privacy-wrap p,.privacy-wrap li{color:var(--ink);line-height:1.75}.privacy-wrap a{color:var(--red);text-underline-offset:3px}.draft-banner{border:2px solid var(--red);background:#fff6f3;padding:16px 18px;margin:0 0 28px}.tbc{background:#fff0b8;color:#3a2f00;padding:0 4px;border-radius:2px;font-weight:700}.privacy-table{overflow-x:auto;margin:16px 0 8px;border:1px solid #dad5ca}.privacy-table:focus-visible{outline:3px solid var(--red);outline-offset:2px}.privacy-table table{border-collapse:collapse;width:100%;min-width:720px;font-size:.9rem}.privacy-table th,.privacy-table td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid #e4dfd5;line-height:1.55}.privacy-table thead th{background:#f2eee7;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.privacy-wrap h3{font-size:1.15rem;margin:1.6rem 0 .5rem}
+/* Privacy notice */
+.privacy-main{padding:clamp(48px,6vw,88px) 0 clamp(64px,8vw,112px)}
+.privacy-wrap{max-width:900px}
+.privacy-wrap .eyebrow{margin-bottom:18px}
+.privacy-wrap h1{font-size:clamp(2.6rem,5.2vw,4.25rem);margin-bottom:28px}
+.privacy-wrap>p{max-width:68ch;font-size:1.02rem;line-height:1.8;color:var(--ink);margin-bottom:1.15rem}
+.privacy-wrap>p:first-of-type{font-size:1.14rem;line-height:1.75}
+.privacy-wrap h2{font-size:clamp(1.45rem,2.2vw,1.85rem);font-weight:750;letter-spacing:-.025em;margin:3.1rem 0 1rem;padding-top:1.6rem;border-top:1px solid #d8d2c6}
+.privacy-wrap h2:first-of-type{margin-top:2.4rem}
+.privacy-wrap a{color:var(--ink);text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
+.privacy-wrap a:hover,.privacy-wrap a:focus-visible{color:var(--red)}
+.privacy-table{margin:20px 0 6px;border:1px solid #d8d2c6;background:var(--white)}
+.privacy-table:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.privacy-table table{border-collapse:collapse;width:100%;font-size:.93rem}
+.privacy-table th,.privacy-table td{text-align:left;vertical-align:top;padding:16px 20px;border-bottom:1px solid #e6e1d6;line-height:1.6;color:var(--ink)}
+.privacy-table tbody tr:last-child>*{border-bottom:0}
+.privacy-table thead th{background:var(--paper);font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--muted);padding-block:13px}
+.privacy-table tbody th{width:31%;font-weight:750}
+.privacy-table tbody th a{font-weight:750}
+.privacy-table td{color:#33383f}
+.privacy-wrap .updated{margin-top:2.4rem;font-size:.86rem;color:var(--muted)}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:720px){
+.privacy-wrap>p:first-of-type{font-size:1.05rem}
+.privacy-table{border:0;background:transparent}
+.privacy-table table,.privacy-table tbody,.privacy-table tr,.privacy-table th,.privacy-table td{display:block;width:100%}
+.privacy-table thead{display:none}
+.privacy-table tbody tr{background:var(--white);border:1px solid #d8d2c6;margin-bottom:12px;padding:16px 18px}
+.privacy-table tbody th{width:auto;padding:0 0 8px;border:0;font-size:1rem}
+.privacy-table td{padding:8px 0 0;border:0}
+.privacy-table td:before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-bottom:2px}
+}
