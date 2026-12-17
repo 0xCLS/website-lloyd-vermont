@@ -15,7 +15,15 @@ test('the privacy notice distinguishes every stream and states its draft status'
   assert.match(privacy, /does not claim legal compliance/);
   for (const open of ['controller', 'Retention', 'rights', 'transfers', 'Legal bases']) assert.ok(privacy.toLowerCase().includes(open.toLowerCase()), open);
   const items = [...privacy.matchAll(/data-item="(D\d+)"/g)].map(m => m[1]);
-  assert.deepEqual(items, ['D1','D2','D3','D4','D5','D6','D7','D8','D9'], 'unresolved items carry the checklist ids');
+  assert.deepEqual(items, ['D2','D3','D4','D5','D6','D7','D8','D9'], 'unresolved items carry the checklist ids');
+});
+test('the confirmed controller, mailbox access, request route and retention approach are stated without inventing detail', () => {
+  assert.match(privacy, /operated personally by Lloyd A\. Vermont Sr\./);
+  assert.match(privacy, /use the <a href="contact\.html">Contact page<\/a>/);
+  assert.match(privacy, /Lloyd A\. Vermont Sr\. has access to that mailbox/);
+  assert.match(privacy, /no fixed automatic deletion schedule/);
+  assert.doesNotMatch(privacy, /Privacy Inquiry/i);
+  assert.doesNotMatch(read('contact.html'), /Privacy Inquiry/i, 'approved Contact categories are unchanged');
 });
 test('the notice does not expose any email address or the private recipient', () => {
   assert.doesNotMatch(privacy, /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
