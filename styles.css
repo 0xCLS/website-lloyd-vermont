@@ -490,7 +490,8 @@ html { scroll-padding-top: 104px; }
 html{scroll-padding-bottom:var(--analytics-panel-h,0px)}
 .site-footer{padding-bottom:calc(44px + var(--analytics-panel-h,0px))}
 @media(max-width:600px){.analytics-choice{--panel-gap:.75rem;left:var(--panel-gap);right:var(--panel-gap);width:auto;padding:1.1rem 1.15rem 1.1rem}.analytics-choice .analytics-choice__title{font-size:1.15rem}.analytics-choice .analytics-choice__text{font-size:.85rem;line-height:1.5;margin-bottom:.9rem}.analytics-choice button{font-size:.82rem;padding:.5rem .5rem}.analytics-choice.is-decided{padding:.75rem 1rem .85rem}}
-@media(max-width:800px){.analytics-choice.is-inline{position:static;width:calc(100% - 48px);margin:0 auto 2.5rem}}@media(max-width:580px){.analytics-choice.is-inline{width:calc(100% - 36px)}}
+.analytics-choice.is-inline{position:static;width:min(34rem,calc(100% - 64px));margin:0 0 3rem max(32px,calc((100% - 1180px)/2))}
+@media(max-width:800px){.analytics-choice.is-inline{width:calc(100% - 48px);margin:0 auto 2.5rem}}@media(max-width:580px){.analytics-choice.is-inline{width:calc(100% - 36px)}}
 @media(forced-colors:active){.analytics-choice{border:2px solid CanvasText}.analytics-choice button{border:2px solid ButtonText}}
 @media(prefers-reduced-motion:reduce){.analytics-choice button{transition:none}}
 /* Click-to-load newsletter signup: nothing from Kit or Google loads until the visitor asks for the form. */

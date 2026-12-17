@@ -252,8 +252,8 @@ for (const pg of PAGES) {
         if (c.bs.length !== 2 || c.bs[0].t !== 'Allow analytics' || c.bs[1].t !== 'Reject analytics') fail(k, 'choice buttons missing or renamed');
         else for (const f of ['w', 'h', 'bg', 'fg', 'bd', 'fs', 'fw', 'br']) if (c.bs[0][f] !== c.bs[1][f]) fail(k, `Allow/Reject differ in ${f}: ${c.bs[0][f]} vs ${c.bs[1][f]}`);
         if (c.bs.some(b => b.h < 44)) fail(k, 'a choice button is under 44px tall');
-        if (c.pos === 'fixed' && (c.left < 8 || c.right < 8 || c.bottom < 8)) fail(k, `panel too close to the viewport edge (L${c.left} R${c.right} B${c.bottom})`);
-        if (c.pos !== 'fixed' && !(isContact && w <= 800 && c.pos === 'static')) fail(k, `panel position is ${c.pos}`);
+        if (isContact && c.pos !== 'static') fail(k, 'on Contact the panel must be in the page flow'); if (c.pos === 'fixed' && (c.left < 8 || c.right < 8 || c.bottom < 8)) fail(k, `panel too close to the viewport edge (L${c.left} R${c.right} B${c.bottom})`);
+        if (c.pos !== 'fixed' && !(isContact && c.pos === 'static')) fail(k, `panel position is ${c.pos}`);
         if (parseFloat(c.radius) < 4 || c.shadow === 'none') fail(k, 'panel lost its radius or shadow');
         if (c.eyebrowSize > 12 || c.titleSize < 17) fail(k, 'eyebrow/heading type sizes outside the design');
         if (c.name !== 'Analytics preference' || c.labelled !== 'analytics-choice-title' || c.live !== 'polite') fail(k, 'panel accessible names/live region changed');

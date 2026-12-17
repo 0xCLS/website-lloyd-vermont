@@ -78,8 +78,8 @@ test('panel reserves its own height so it cannot trap content or focused fields,
   assert.match(css, /\.analytics-choice\.is-decided/);
 });
 
-test('on Contact the panel joins the page flow on narrow screens so it cannot cover form fields', () => {
+test('on Contact the panel joins the page flow at every width so it cannot cover form fields', () => {
   assert.match(js, /\/\^\\\/contact\(\\\.html\)\?\$\/\.test\(location\.pathname\)/);
   assert.match(js, /panel\.classList\.add\('is-inline'\); footer\.before\(panel\)/);
-  assert.match(css, /@media\(max-width:800px\)\{\.analytics-choice\.is-inline\{position:static/);
+  assert.match(css, /\.analytics-choice\.is-inline\{position:static/);
 });
