@@ -12,6 +12,8 @@ const sh = (args, cwd = root) => spawnSync('sh', args, {cwd, encoding: 'utf8'});
 const sandbox = () => {
   const dir = mkdtempSync(join(tmpdir(), 'byow-rel-'));
   for (const f of ['privacy.html', 'sitemap.xml', 'release-config.js', 'contact.html', '_redirects', 'newsletter-confirmed.html', 'analytics-consent.js']) { try { cpSync(join(root, f), join(dir, f)); } catch {} }
+  writeFileSync(join(dir, 'release-config.js'), read('release-config.js').replace(/contact:\s*true/, 'contact: false'));
+  writeFileSync(join(dir, '_redirects'), '/contact / 302\n/contact.html / 302\n');
   mkdirSync(join(dir, 'scripts')); for (const f of ['check-release.sh', 'check-privacy-ready.sh', 'prepare-release-candidate.sh']) cpSync(join(root, 'scripts', f), join(dir, 'scripts', f));
   return dir;
 };
@@ -44,11 +46,11 @@ test('the privacy gate still fails a draft file', () => {
     assert.equal(result.status, 1); assert.match(result.stderr, /draft banner/); assert.match(result.stderr, /unresolved/); assert.match(result.stderr, /noindex/);
   } finally { rmSync(dir, {recursive: true, force: true}); }
 });
-test('committed default passes the release invariants with every service off and Contact hidden', () => {
+test('the committed state passes the release invariants', () => {
   const result = sh(['scripts/check-release.sh']);
   assert.equal(result.status, 0, result.stderr);
 });
-const services = ['contact', 'newsletter', 'analytics'].filter(x => new RegExp(x + ':\\s*false').test(read('release-config.js')));
+const services = ['contact', 'newsletter', 'analytics'].filter(x => new RegExp(x + ':\\s*(true|false)').test(read('release-config.js')));
 test('each service is independently releasable: a flag-only candidate passes; Contact also drops its hide rule', () => {
   for (const svc of services) {
     const dir = sandbox();
