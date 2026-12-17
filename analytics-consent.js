@@ -18,17 +18,17 @@
   window.dataLayer = window.dataLayer || [];
   const gtag = function () { window.dataLayer.push(arguments); };
   gtag('consent', 'default', {analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  // Only known pages enter analytics. Query strings, fragments and unknown paths
+  // are deliberately excluded; external referrers are omitted rather than invented.
+  const allowedPaths = new Map([['/', '/'], ['/index.html', '/'], ['/about', '/about'], ['/about.html', '/about.html'], ['/book', '/book'], ['/book.html', '/book.html'], ['/contact', '/contact'], ['/contact.html', '/contact.html'], ['/privacy', '/privacy'], ['/privacy.html', '/privacy.html']]);
+  const path = allowedPaths.get(location.pathname);
+  if (!path) return;
   const panel = document.createElement('section');
   panel.className = 'analytics-choice';
   panel.setAttribute('aria-label', 'Analytics preference');
   panel.innerHTML = '<p>Allow analytics to help us understand how this site is used? You can change your choice later.</p><button type="button" data-choice="grant">Allow analytics</button> <button type="button" data-choice="deny">Reject analytics</button><p role="status" aria-live="polite"></p>';
   document.body.append(panel);
   const status = panel.querySelector('[role=status]');
-  // Only known pages enter analytics. Query strings, fragments and unknown paths
-  // are deliberately excluded; external referrers are omitted rather than invented.
-  const allowedPaths = new Map([['/', '/'], ['/index.html', '/'], ['/about', '/about'], ['/about.html', '/about.html'], ['/book', '/book'], ['/book.html', '/book.html'], ['/contact', '/contact'], ['/contact.html', '/contact.html']]);
-  const path = allowedPaths.get(location.pathname);
-  if (!path) return;
   let referrer = '';
   try {
     const previous = new URL(document.referrer);
