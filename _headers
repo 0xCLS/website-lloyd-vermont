@@ -3,3 +3,8 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Verified on the Cloudflare custom hostname: no-store is the only value that survives the zone Browser Cache TTL (4 hours) and the 7-day shared-cache TTL.
+# The release flag must always be fresh so a shutdown or rollback is never delayed by browser or edge caches.
+/release-config.js
+  Cache-Control: no-store
