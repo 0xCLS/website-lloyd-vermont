@@ -9,7 +9,7 @@ hash10() { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else shasum 
 for page in / /about /book /contact /privacy; do
   html=$(curl -s -m 20 "$base$page"); code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$base$page")
   [ "$code" = 200 ] || { err "$page returned $code"; continue; }
-  echo "$html" | grep -q -E '"(/|)(styles\.css|script\.js|analytics-consent\.js)"' && err "$page references an un-hashed asset"
+  echo "$html" | grep -q -E '"/?(styles\.css|script\.js|analytics-consent\.js)"' && err "$page references an un-hashed asset"
   assets=$(echo "$html" | grep -o '/_a/[A-Za-z0-9._-]*')
   [ -n "$assets" ] || err "$page references no versioned assets"
   for a in $assets; do
