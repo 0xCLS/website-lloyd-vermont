@@ -23,7 +23,7 @@ test('the notice does not expose any email address or the private recipient', ()
 test('footers and the Contact form link to the notice; the draft is not in the sitemap', () => {
   for (const page of ['index.html', 'book.html', 'about.html', 'contact.html', 'privacy.html']) assert.match(read(page), /Footer navigation">[^]*?<a href="privacy\.html"[^>]*>Privacy<\/a>/, page);
   assert.match(read('contact.html'), /id="contact-privacy">[^<]*<a href="privacy\.html">privacy notice<\/a>/);
-  assert.doesNotMatch(read('sitemap.xml'), /privacy/);
+  if (/draft-banner/.test(privacy)) assert.doesNotMatch(read('sitemap.xml'), /privacy/);
 });
 test('service status separates operating from not enabled services', () => {
   assert.equal((privacy.match(/data-status="operating"/g) || []).length, 3);
@@ -37,4 +37,10 @@ test('the release gate fails while the notice is a draft', () => {
 });
 test('the build output includes the notice and still excludes Worker source', () => {
   assert.ok(existsSync(join(root, 'privacy.html')));
+});
+test('the release candidate script refuses while the notice is a draft and leaves the flag untouched', () => {
+  const result = spawnSync('sh', ['scripts/prepare-release-candidate.sh'], {cwd: root, encoding: 'utf8'});
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Contact must not ship without it/);
+  assert.match(read('release-config.js'), /contact: false/);
 });
