@@ -26,9 +26,16 @@
   const panel = document.createElement('section');
   panel.className = 'analytics-choice';
   panel.setAttribute('aria-label', 'Analytics preference');
-  panel.innerHTML = '<p>Allow analytics to help us understand how this site is used? You can change your choice later.</p><button type="button" data-choice="grant">Allow analytics</button> <button type="button" data-choice="deny">Reject analytics</button><p role="status" aria-live="polite"></p>';
-  document.body.append(panel);
+  panel.innerHTML = '<p class="analytics-choice__eyebrow">Your privacy</p><p class="analytics-choice__title" id="analytics-choice-title">Help us improve your experience.</p><p class="analytics-choice__text">Optional analytics show us which pages are useful. Nothing is sent to Google Analytics unless you allow it, and you can change your choice at any time. <a href="privacy.html">Privacy Notice</a></p><div class="analytics-choice__actions" role="group" aria-labelledby="analytics-choice-title"><button type="button" data-choice="grant">Allow analytics</button><button type="button" data-choice="deny">Reject analytics</button></div><p class="analytics-choice__status" role="status" aria-live="polite"></p>';
+  // On the Contact page the panel joins the page flow (above the footer) on narrow screens, so it can never sit over a form field.
+  const footer = document.querySelector('.site-footer');
+  if (/^\/contact(\.html)?$/.test(location.pathname) && footer) { panel.classList.add('is-inline'); footer.before(panel); } else document.body.append(panel);
   const status = panel.querySelector('[role=status]');
+  // Publish the panel height so styles can keep content, focused fields and the footer clear of it.
+  const reserve = () => document.documentElement.style.setProperty('--analytics-panel-h', getComputedStyle(panel).position === 'fixed' ? Math.ceil(panel.getBoundingClientRect().height + 24) + 'px' : '0px');
+  if (window.ResizeObserver) new ResizeObserver(reserve).observe(panel); reserve();
+  const decided = () => panel.classList.add('is-decided');
+  if (choice === 'granted' || choice === 'denied') decided();
   let referrer = '';
   try {
     const previous = new URL(document.referrer);
@@ -65,6 +72,7 @@
     }
     if (value === 'granted' && !granted) { granted=true; load(); }
     status.textContent = value === 'granted' ? 'Analytics allowed.' : 'Analytics rejected.';
+    if (saved) decided();
   }
   panel.addEventListener('click', e => { const b=e.target.closest('button[data-choice]'); if(b) set(b.dataset.choice === 'grant' ? 'granted' : 'denied'); });
   document.addEventListener('click', e => {
