@@ -217,7 +217,7 @@ for (const pg of PAGES) {
     }
 
     // keyboard checks scroll the page; the sticky header would otherwise be captured mid-page
-    await evalJS(`document.activeElement&&document.activeElement.blur&&document.activeElement.blur();window.scrollTo(0,0);true`); await sleep(300);
+    await evalJS(`document.activeElement&&document.activeElement.blur&&document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:'instant'});true`); await sleep(300);
     const lm = await send('Page.getLayoutMetrics');
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(Math.ceil(lm.cssContentSize.height), 5000), scale: 1 } });
     writeFileSync(join(outDir, `${k}.png`), Buffer.from(shot.data, 'base64'));
