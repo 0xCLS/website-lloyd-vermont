@@ -218,8 +218,14 @@ for (const pg of PAGES) {
 
     // keyboard checks scroll the page; the sticky header would otherwise be captured mid-page
     await evalJS(`document.activeElement&&document.activeElement.blur&&document.activeElement.blur();window.scrollTo(0,0);true`); await sleep(300);
+    // Full-page capture: grow the emulated viewport to the content height and capture normally, so sticky and fixed elements
+    // (header, analytics banner) are drawn where a visitor at the top of a tall screen would see them.
     const lm = await send('Page.getLayoutMetrics');
-    const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(Math.ceil(lm.cssContentSize.height), 5000), scale: 1 } });
+    const fullH = Math.min(Math.ceil(lm.cssContentSize.height), 5000);
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: fullH, deviceScaleFactor: 1, mobile: w < 500 });
+    await sleep(500);
+    const shot = await send('Page.captureScreenshot', { format: 'png' });
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 500 });
     writeFileSync(join(outDir, `${k}.png`), Buffer.from(shot.data, 'base64'));
     if (baseline) {
       const bf = join(baseline, `${k}.png`);
