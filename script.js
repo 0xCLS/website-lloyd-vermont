@@ -152,7 +152,7 @@ if (newsletterArea && newsletterEnabled) {
   if (note) note.hidden = true;
   const gate = document.createElement('div');
   gate.className = 'signup-gate';
-  gate.innerHTML = '<p><strong>Subscribe to the newsletter</strong></p><p id="signup-gate-notice" class="signup-note">The signup form is provided by Kit, our email service, and protected by Google reCAPTCHA. Loading it sends your IP address and browser details to Kit and Google. Nothing is loaded until you choose to continue.</p><button type="button" class="button dark" aria-describedby="signup-gate-notice">Show the signup form</button><p class="signup-note signup-gate-status" role="status" aria-live="polite"></p>';
+  gate.innerHTML = '<p><strong>Subscribe to the newsletter</strong></p><p id="signup-gate-notice" class="signup-note">The signup form is provided by Kit, our email service, and protected by Google reCAPTCHA. Loading it sends your IP address and browser details to Kit and Google. Nothing is loaded until you choose to continue. See the <a href="privacy.html">privacy notice</a>.</p><button type="button" class="button dark" aria-describedby="signup-gate-notice">Show the signup form</button><p class="signup-note signup-gate-status" role="status" aria-live="polite"></p>';
   newsletterArea.append(gate);
   const gateButton = gate.querySelector('button');
   const gateStatus = gate.querySelector('.signup-gate-status');

@@ -17,6 +17,8 @@ for entry in *; do
     *) cp -R "$entry" dist/ ;;
   esac
 done
+# Dotfiles are not matched by *; keep parity with the approved deployment, which serves /.nojekyll.
+if [ -e .nojekyll ]; then cp .nojekyll dist/; fi
 case "${CONTACT_RELEASE:-}" in
   '') ;;
   removed) sh scripts/remove-contact.sh dist ;;

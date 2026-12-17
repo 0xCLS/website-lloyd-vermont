@@ -23,7 +23,7 @@ test('Kit and reCAPTCHA are not requested until the visitor asks for the signup 
   const page = run(true);
   assert.equal(page.appended.filter(x => x.tag === 'script').length, 0);
   assert.equal(page.appended.length, 1);
-  assert.match(page.appended[0].html, /Kit/); assert.match(page.appended[0].html, /Google reCAPTCHA/); assert.match(page.appended[0].html, /Nothing is loaded until you choose/);
+  assert.match(page.appended[0].html, /Kit/); assert.match(page.appended[0].html, /Google reCAPTCHA/); assert.match(page.appended[0].html, /Nothing is loaded until you choose/); assert.match(page.appended[0].html, /href="privacy\.html"/);
   page.click();
   const scripts = page.appended.filter(x => x.tag === 'script');
   assert.equal(scripts.length, 1);

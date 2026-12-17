@@ -15,6 +15,7 @@ test('public build output contains the site and excludes Worker source, tests an
     for (const required of ['index.html', 'contact.html', 'book.html', 'about.html', 'script.js', 'styles.css', 'release-config.js', '_headers', '404.html', 'assets']) assert.ok(files.includes(required), required);
     for (const forbidden of ['workers', 'tests', 'scripts', 'dist', 'node_modules']) assert.ok(!files.includes(forbidden), forbidden);
     assert.ok(!existsSync(join(root, 'dist', 'workers', 'contact', 'wrangler.jsonc')));
+    assert.ok(existsSync(join(root, 'dist', '.nojekyll')), '.nojekyll parity with the approved deployment');
     assert.ok(!existsSync(join(root, 'dist', '_redirects')));
     assert.match(readFileSync(join(root, 'dist', '_headers'), 'utf8'), /^\/release-config\.js\n\s+Cache-Control: no-store$/m);
   } finally { clean(); }
