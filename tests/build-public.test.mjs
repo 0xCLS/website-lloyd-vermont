@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {existsSync, readFileSync, readdirSync, rmSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {dirname, join} from 'node:path';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const build = (env = {}) => execFileSync('sh', ['scripts/build-public.sh'], {cwd: root, env: {...process.env, ...env}});
+const clean = () => rmSync(join(root, 'dist'), {recursive: true, force: true});
+test('public build output contains the site and excludes Worker source, tests and tooling', () => {
+  build();
+  try {
+    const files = readdirSync(join(root, 'dist'));
+    for (const required of ['index.html', 'contact.html', 'book.html', 'about.html', 'script.js', 'styles.css', 'release-config.js', '_headers', '404.html', 'assets']) assert.ok(files.includes(required), required);
+    for (const forbidden of ['workers', 'tests', 'scripts', 'dist', 'node_modules']) assert.ok(!files.includes(forbidden), forbidden);
+    assert.ok(!existsSync(join(root, 'dist', 'workers', 'contact', 'wrangler.jsonc')));
+    assert.ok(!existsSync(join(root, 'dist', '_redirects')));
+    assert.match(readFileSync(join(root, 'dist', '_headers'), 'utf8'), /^\/release-config\.js\n\s+Cache-Control: no-store$/m);
+  } finally { clean(); }
+});
+test('emergency "removed" output drops the Contact page, redirects its paths and turns the flag off', () => {
+  build({CONTACT_RELEASE: 'removed'});
+  try {
+    assert.ok(!existsSync(join(root, 'dist', 'contact.html')));
+    assert.match(readFileSync(join(root, 'dist', '_redirects'), 'utf8'), /^\/contact \/ 302$/m);
+    assert.match(readFileSync(join(root, 'dist', '_redirects'), 'utf8'), /^\/contact\.html \/ 302$/m);
+    assert.match(readFileSync(join(root, 'dist', 'release-config.js'), 'utf8'), /contact:\s*false/);
+    assert.doesNotMatch(readFileSync(join(root, 'dist', 'release-config.js'), 'utf8'), /contact:\s*true/);
+    assert.ok(existsSync(join(root, 'dist', 'release-config.js')));
+    assert.ok(!existsSync(join(root, 'dist', 'workers')));
+  } finally { clean(); }
+});
+test('an unknown release mode fails instead of producing output', () => {
+  const result = spawnSync('sh', ['scripts/build-public.sh'], {cwd: root, env: {...process.env, CONTACT_RELEASE: 'maybe'}});
+  try { assert.equal(result.status, 2); } finally { clean(); }
+});

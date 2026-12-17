@@ -1,7 +1,9 @@
 const SENDER = 'website@contact-notify.buildingyourownwealth.com';
 const CATEGORIES = new Set(['General Inquiry', 'Book Inquiry', 'Speaking Engagement', 'Media or Interview Request', 'Other']);
 const MAX_BYTES = 8192;
-const response = (status, message) => Response.json({message}, {status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const response = (status, message, extra = {}) => Response.json({message}, {status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff', ...extra}});
+// Release switch. Only the exact value "open" accepts submissions; missing, empty, differently cased or any other value is closed.
+const isOpen = env => typeof env?.CONTACT_STATE === 'string' && env.CONTACT_STATE === 'open';
 async function readLimited(request) {
   const reader = request.body?.getReader(); if (!reader) throw new Error('body');
   let size = 0; const parts = [];
@@ -10,6 +12,8 @@ async function readLimited(request) {
 }
 export default {
   async fetch(request, env) {
+    // First check: while closed, nothing is read, rate-limited, verified or delivered, whatever the method.
+    if (!isOpen(env)) return response(503,'The contact form is temporarily unavailable. Please try again later.',{'Retry-After':'300'});
     if (request.method !== 'POST') return response(405,'Method not allowed.');
     const origin = request.headers.get('Origin');
     if (!env.ALLOWED_ORIGIN || origin !== env.ALLOWED_ORIGIN || !env.EXPECTED_HOSTNAME || !env.TURNSTILE_SECRET || !env.EMAIL || !env.CONTACT_DESTINATION || !env.RATE_LIMITER) return response(403,'The form is unavailable. Please try again later.');
