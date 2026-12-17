@@ -217,7 +217,7 @@ for (const pg of PAGES) {
     }
 
     // keyboard checks scroll the page; the sticky header would otherwise be captured mid-page
-    await evalJS(`document.activeElement&&document.activeElement.blur&&document.activeElement.blur();window.scrollTo(0,0);true`); await sleep(300);
+    await evalJS(`document.activeElement&&document.activeElement.blur&&document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:'instant'});true`); await sleep(300);
     // Full-page capture: grow the emulated viewport to the content height and capture normally, so sticky and fixed elements
     // (header, analytics banner) are drawn where a visitor at the top of a tall screen would see them.
     const lm = await send('Page.getLayoutMetrics');
