@@ -12,6 +12,8 @@
 //   --compare LIST     comma-separated page keys to compare (default: all pages with a baseline file)
 //   --axe PATH         path to axe.min.js; adds a WCAG 2.x A/AA scan (serious/critical violations fail)
 //   --pages LIST       comma-separated paths (default /,/about,/book,/contact,/privacy)
+//   --consent          local run only: switch on the consent panel (localTesting, Google blocked) and check/capture it
+//   --hide-consent     hide the consent panel in full-page screenshots, so page-content baselines stay comparable
 // Environment: CHROME overrides the Chrome binary.
 //
 // Locally the Contact form is hidden by design (it only starts on the production origin), so the local run reveals it
@@ -34,6 +36,7 @@ const update = argv.includes('--update-baseline');
 const tolerance = parseFloat(opt('tolerance', '0.15'));
 const compareOnly = opt('compare', null) ? String(opt('compare')).split(',') : null;
 const axePath = opt('axe', null);
+const consent = argv.includes('--consent'), hideConsent = argv.includes('--hide-consent');
 mkdirSync(outDir, { recursive: true });
 if (baseline) mkdirSync(baseline, { recursive: true });
 
@@ -48,6 +51,7 @@ if (!live) {
   const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain' };
   server = createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
+    if (consent && p === '/release-config.js') { res.writeHead(200, { 'Content-Type': 'application/javascript' }); return res.end(readFileSync(join(root, 'dist', p), 'utf8').replace('localTesting: false', 'localTesting: true')); }
     const f = [join(root, 'dist', p), join(root, 'dist', p + '.html')].find(x => existsSync(x) && statSync(x).isFile());
     if (!f) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'Content-Type': types[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
@@ -70,6 +74,7 @@ ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id
 const send = (method, params = {}) => new Promise(r => { const id = ++seq; pending.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const evalJS = async expression => { const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.__error || r.exceptionDetails) throw new Error(r.__error || r.exceptionDetails.text + ' ' + (r.exceptionDetails.exception?.description || '')); return r.result.value; };
 await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
+if (!live) await send('Network.setBlockedURLs', { urls: ['*googletagmanager.com*', '*google-analytics.com*'] });
 
 const failures = []; const notes = [];
 // Known, owner-approved design elements that axe flags; listed explicitly so anything new still fails.
@@ -126,6 +131,32 @@ const PRIVACY_CHECKS = `(()=>{
     cards:getComputedStyle(trs[0]).display==='block',
     h2:[...document.querySelectorAll('.privacy-wrap h2')].map(h=>parseFloat(getComputedStyle(h).fontSize)),
     noDraft:!/draft|tbc/i.test(document.body.innerText)};
+})()`;
+
+
+const PANEL_CHECKS = `(()=>{
+  const p=document.querySelector('.analytics-choice'); if(!p) return {missing:true};
+  const r=p.getBoundingClientRect(),cs=getComputedStyle(p),vw=document.documentElement.clientWidth,vh=innerHeight;
+  const bs=[...p.querySelectorAll('button')].map(b=>{const c=getComputedStyle(b),q=b.getBoundingClientRect();return {t:b.textContent,w:Math.round(q.width),h:Math.round(q.height),bg:c.backgroundColor,fg:c.color,bd:c.borderTopWidth+c.borderTopColor,fs:c.fontSize,fw:c.fontWeight,br:c.borderRadius}});
+  const eb=p.querySelector('.analytics-choice__eyebrow'),ti=p.querySelector('.analytics-choice__title'),a=p.querySelector('a');
+  const open=!p.classList.contains('is-decided');
+  return {open,left:r.left,right:vw-r.right,bottom:vh-r.bottom,top:r.top,w:r.width,h:r.height,vw,vh,pos:cs.position,radius:cs.borderTopLeftRadius,shadow:cs.boxShadow,bw:cs.borderTopWidth,
+    eyebrow:eb&&eb.innerText,eyebrowSize:eb&&parseFloat(getComputedStyle(eb).fontSize),title:ti&&ti.innerText,titleSize:ti&&parseFloat(getComputedStyle(ti).fontSize),
+    link:a&&a.getAttribute('href'),linkText:a&&a.textContent,bs,name:p.getAttribute('aria-label'),labelled:p.querySelector('[role=group]')&&p.querySelector('[role=group]').getAttribute('aria-labelledby'),
+    status:p.querySelector('[role=status]').textContent,live:p.querySelector('[role=status]').getAttribute('aria-live'),
+    reserve:getComputedStyle(document.documentElement).getPropertyValue('--analytics-panel-h')};
+})()`;
+const OVERLAP = `(async()=>{document.documentElement.style.scrollBehavior='auto';
+  const pn=document.querySelector('.analytics-choice'); if(getComputedStyle(pn).position!=='fixed') return {controls:99,hit:[],footerCovered:false,inline:true};
+  const pr=pn.getBoundingClientRect();
+  const sel=[...document.querySelectorAll('#contact-form input:not([type=hidden]):not(#contact-website),#contact-form select,#contact-form textarea,#contact-form button,#contact-form .cf-turnstile,#contact-form [class*=turnstile]')].filter(e=>e.offsetParent);
+  const hit=[];
+  for(const el of sel){ el.focus&&el.focus({preventScroll:false}); await new Promise(r=>setTimeout(r,60)); const q=el.getBoundingClientRect();
+    if(q.width&&q.right>pr.left&&q.left<pr.right&&q.bottom>pr.top&&q.top<pr.bottom) hit.push((el.id||el.className||el.tagName)+'@'+Math.round(q.top)+'-'+Math.round(q.bottom)+' panel '+Math.round(pr.top)+' sy'+Math.round(scrollY)); }
+  scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
+  const last=document.querySelector('.footer-legal').getBoundingClientRect(); const links=[...document.querySelectorAll('.site-footer a')].map(a=>a.getBoundingClientRect());
+  const lowest=Math.max(last.bottom,...links.map(q=>q.bottom)); const covered=lowest>pr.top&&pr.bottom>0;
+  return {controls:sel.length,hit,footerCovered:covered,lowest,top:pr.top,h:getComputedStyle(document.documentElement).getPropertyValue('--analytics-panel-h'),fp:getComputedStyle(document.querySelector('.site-footer')).paddingBottom};
 })()`;
 
 async function tabTo(id, max = 12) {
@@ -207,6 +238,58 @@ for (const pg of PAGES) {
       notes.push(`${k}: ${c.charsPerLine.toFixed(0)} chars/line, ${(c.fill * 100).toFixed(0)}% of content width`);
     }
 
+    if (consent) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: w < 500 ? 667 : 900, deviceScaleFactor: 1, mobile: w < 500 });
+      await evalJS(`localStorage.clear();true`); await send('Page.reload'); await sleep(1500);
+      const reveal = () => isContact && !live ? evalJS(`document.querySelector('#contact-form').hidden=false;document.querySelector('#contact-unavailable').hidden=true;true`) : null;
+      await reveal();
+      const c = await evalJS(PANEL_CHECKS);
+      if (c.missing) fail(k, 'consent panel is not shown'); else {
+        if (!c.open) fail(k, 'panel starts in the compact state before any choice');
+        if (c.eyebrow !== 'YOUR PRIVACY') fail(k, `eyebrow reads ${JSON.stringify(c.eyebrow)}`);
+        if (c.title !== 'Help us improve your experience.') fail(k, `heading reads ${JSON.stringify(c.title)}`);
+        if (c.link !== 'privacy.html' || c.linkText !== 'Privacy Notice') fail(k, 'Privacy Notice link missing or wrong');
+        if (c.bs.length !== 2 || c.bs[0].t !== 'Allow analytics' || c.bs[1].t !== 'Reject analytics') fail(k, 'choice buttons missing or renamed');
+        else for (const f of ['w', 'h', 'bg', 'fg', 'bd', 'fs', 'fw', 'br']) if (c.bs[0][f] !== c.bs[1][f]) fail(k, `Allow/Reject differ in ${f}: ${c.bs[0][f]} vs ${c.bs[1][f]}`);
+        if (c.bs.some(b => b.h < 44)) fail(k, 'a choice button is under 44px tall');
+        if (c.pos === 'fixed' && (c.left < 8 || c.right < 8 || c.bottom < 8)) fail(k, `panel too close to the viewport edge (L${c.left} R${c.right} B${c.bottom})`);
+        if (c.pos !== 'fixed' && !(isContact && w <= 800 && c.pos === 'static')) fail(k, `panel position is ${c.pos}`);
+        if (parseFloat(c.radius) < 4 || c.shadow === 'none') fail(k, 'panel lost its radius or shadow');
+        if (c.eyebrowSize > 12 || c.titleSize < 17) fail(k, 'eyebrow/heading type sizes outside the design');
+        if (c.name !== 'Analytics preference' || c.labelled !== 'analytics-choice-title' || c.live !== 'polite') fail(k, 'panel accessible names/live region changed');
+        if (w <= 600 && c.h > 0.42 * c.vh) fail(k, `panel takes ${(c.h / c.vh * 100).toFixed(0)}% of a ${c.vh}px-tall mobile screen`);
+        if (!/^\d+px$/.test(c.reserve.trim())) fail(k, 'panel height is not reserved for scroll padding');
+        notes.push(`${k}: panel ${Math.round(c.w)}x${Math.round(c.h)}px open`);
+        const shotOpen = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(outDir, `panel-${k}-open.png`), Buffer.from(shotOpen.data, 'base64'));
+        if (isContact) {
+          const o = await evalJS(OVERLAP);
+          if (o.controls < 5) fail(k, `only ${o.controls} contact controls checked`);
+          if (o.hit.length) fail(k, `consent panel covers contact control(s) when focused: ${o.hit}`);
+          if (o.footerCovered) fail(k, `consent panel covers footer content at the bottom of the page (${JSON.stringify(o)})`);
+        } else {
+          await evalJS(`scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});true`);
+          const o = await evalJS(`(()=>{const pr=document.querySelector('.analytics-choice').getBoundingClientRect();return Math.max(...[...document.querySelectorAll('.site-footer a,.footer-legal')].map(a=>a.getBoundingClientRect().bottom))>pr.top})()`);
+          if (o) fail(k, 'consent panel covers footer content at the bottom of the page');
+        }
+        // choose: Reject stores a decision, the panel becomes the compact bar and the choice survives a reload
+        await evalJS(`scrollTo({top:0,behavior:'instant'});document.querySelector('[data-choice=deny]').click();true`); await sleep(400);
+        const d = await evalJS(PANEL_CHECKS);
+        if (d.open || d.status !== 'Analytics rejected.') fail(k, `after Reject: compact=${!d.open}, status ${JSON.stringify(d.status)}`);
+        if (d.h >= c.h) fail(k, 'compact bar is not smaller than the open panel');
+        if (await evalJS(`localStorage.getItem('byow-analytics-consent-v1')`) !== 'denied') fail(k, 'Reject was not stored');
+        if (await evalJS(`performance.getEntriesByType('resource').some(r=>/googletagmanager|google-analytics/.test(r.name))`)) fail(k, 'a Google request was made without consent');
+        const shotDec = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(outDir, `panel-${k}-decided.png`), Buffer.from(shotDec.data, 'base64'));
+        await send('Page.reload'); await sleep(1200);
+        const e = await evalJS(PANEL_CHECKS);
+        if (e.open || e.status !== 'Analytics rejected.') fail(k, 'stored choice not restored after reload');
+        await evalJS(`localStorage.clear();true`);
+        await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 500 });
+        await send('Page.reload'); await sleep(1500);
+        for (let i = 0; i < 20 && await evalJS(`document.getAnimations().some(a=>a.playState==='running')`); i++) await sleep(250);
+        if (isContact) await evalJS(`document.querySelector('#contact-form').hidden=false;document.querySelector('#contact-unavailable').hidden=true;true`);
+      }
+    }
+
     if (axePath && (w === 1024 || w === 375)) {
       await evalJS(readFileSync(axePath, 'utf8'));
       const res = await evalJS(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,n:v.nodes.length,t:v.nodes[0].target.join(' ')})))`);
@@ -220,6 +303,7 @@ for (const pg of PAGES) {
     await evalJS(`document.activeElement&&document.activeElement.blur&&document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:'instant'});true`); await sleep(300);
     // Full-page capture: grow the emulated viewport to the content height and capture normally, so sticky and fixed elements
     // (header, analytics banner) are drawn where a visitor at the top of a tall screen would see them.
+    if (hideConsent) await evalJS(`document.querySelector('.analytics-choice')&&(document.querySelector('.analytics-choice').style.display='none');true`);
     const lm = await send('Page.getLayoutMetrics');
     const fullH = Math.min(Math.ceil(lm.cssContentSize.height), 5000);
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: fullH, deviceScaleFactor: 1, mobile: w < 500 });
