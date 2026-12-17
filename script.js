@@ -144,22 +144,40 @@ const release = window.BYOW_RELEASE || {};
 const localTest = release.localTesting === true && (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
 const newsletterEnabled = localTest || (release.newsletter === true && location.origin === 'https://buildingyourownwealth.com');
 if (newsletterArea && newsletterEnabled) {
-  const kit = document.createElement('script');
-  kit.async = true;
-  kit.dataset.uid = 'da43c37dd7';
-  kit.src = 'https://building-your-own-wealth.kit.com/da43c37dd7/index.js';
-  // An archived or unavailable form can still return a successful script response.
-  // Hide the fallback only after Kit has actually rendered a form.
-  const showForm = () => {
-    if (newsletterArea.querySelector('form')) {
-      const notice = document.getElementById('newsletter-availability');
-      if (notice) notice.hidden = true;
-      const note = newsletterArea.querySelector('.signup-note');
-      if (note) note.hidden = true;
-    }
+  // Kit's embed (and the Google reCAPTCHA it loads) contacts third parties as soon as it runs, before any analytics choice.
+  // Load it only after the visitor asks for the signup form, and say plainly what that loads.
+  const availability = document.getElementById('newsletter-availability');
+  const note = newsletterArea.querySelector('.signup-note');
+  if (availability) availability.hidden = true;
+  if (note) note.hidden = true;
+  const gate = document.createElement('div');
+  gate.className = 'signup-gate';
+  gate.innerHTML = '<p><strong>Subscribe to the newsletter</strong></p><p id="signup-gate-notice" class="signup-note">The signup form is provided by Kit, our email service, and protected by Google reCAPTCHA. Loading it sends your IP address and browser details to Kit and Google. Nothing is loaded until you choose to continue.</p><button type="button" class="button dark" aria-describedby="signup-gate-notice">Show the signup form</button><p class="signup-note signup-gate-status" role="status" aria-live="polite"></p>';
+  newsletterArea.append(gate);
+  const gateButton = gate.querySelector('button');
+  const gateStatus = gate.querySelector('.signup-gate-status');
+  let kit;
+  const loadKit = () => {
+    if (kit) kit.remove();
+    gateButton.disabled = true;
+    gateStatus.textContent = 'Loading the signup form…';
+    kit = document.createElement('script');
+    kit.async = true;
+    kit.dataset.uid = 'da43c37dd7';
+    kit.src = 'https://building-your-own-wealth.kit.com/da43c37dd7/index.js';
+    // An archived or unavailable form can still return a successful script response.
+    // Treat the form as available only after Kit has actually rendered one.
+    const observer = new MutationObserver(() => {
+      if (newsletterArea.querySelector('form')) { gate.hidden = true; observer.disconnect(); }
+    });
+    observer.observe(newsletterArea, { childList: true, subtree: true });
+    kit.onerror = () => { gateButton.disabled = false; gateStatus.textContent = 'The signup form could not be loaded. Please try again later.'; };
+    kit.onload = () => setTimeout(() => {
+      if (!newsletterArea.querySelector('form')) { gateButton.disabled = false; gateStatus.textContent = 'Newsletter signup is not available right now. Please try again later.'; }
+    }, 4000);
+    newsletterArea.append(kit);
   };
-  new MutationObserver(showForm).observe(newsletterArea, { childList: true, subtree: true });
-  newsletterArea.append(kit);
+  gateButton.addEventListener('click', loadKit);
 }
 
 // The contact form stays off until a verified endpoint and release approval exist.
