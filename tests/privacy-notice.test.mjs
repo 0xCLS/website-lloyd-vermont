@@ -13,12 +13,12 @@ test('the privacy notice distinguishes every stream and states its draft status'
   assert.match(privacy, /class="draft-banner"/);
   assert.match(privacy, /name="robots" content="noindex"/);
   assert.match(privacy, /does not claim legal compliance/);
-  for (const open of ['controller', 'Retention', 'rights', 'transfers', 'Legal bases']) assert.ok(privacy.toLowerCase().includes(open.toLowerCase()), open);
+  for (const open of ['responsible for the personal information', 'automatic deletion', 'rights', 'outside your country', 'legal-basis']) assert.ok(privacy.toLowerCase().includes(open.toLowerCase()), open);
   const items = [...privacy.matchAll(/data-item="(D\d+)"/g)].map(m => m[1]);
-  assert.deepEqual(items, ['D2','D3','D4','D5','D6','D7','D8','D9'], 'unresolved items carry the checklist ids');
+  assert.deepEqual(items, ['D2','D4','D6','D9'], 'unresolved items carry the checklist ids');
 });
 test('the confirmed controller, mailbox access, request route and retention approach are stated without inventing detail', () => {
-  assert.match(privacy, /operated personally by Lloyd A\. Vermont Sr\./);
+  assert.match(privacy, /operated personally by Lloyd A\. Vermont Sr\./); assert.doesNotMatch(privacy, /response time|within \d+ days|\d+ (days|months) of/i, 'no invented procedures or periods');
   assert.match(privacy, /use the <a href="contact\.html">Contact page<\/a>/);
   assert.match(privacy, /Lloyd A\. Vermont Sr\. has access to that mailbox/);
   assert.match(privacy, /no fixed automatic deletion schedule/);
