@@ -528,3 +528,15 @@ html{scroll-padding-bottom:var(--analytics-panel-h,0px)}
 .privacy-table td{padding:8px 0 0;border:0}
 .privacy-table td:before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-bottom:2px}
 }
+
+/* Newsletter confirmation page: editorial, static, no scripts. The footer sits at the bottom of short pages through normal flow (no fixed overlay). */
+.confirm-page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.confirm-main{flex:1 0 auto;display:flex;align-items:center;padding:88px 0 104px}
+.confirm-wrap>*{max-width:38rem}
+.confirm-mark{display:block;width:3.4rem;height:3.4rem;color:var(--red);margin-bottom:30px}
+.confirm-wrap .eyebrow{margin-bottom:16px}
+.confirm-main h1{font-size:clamp(2.7rem,5vw,4.4rem);line-height:1.04;margin-bottom:20px}
+.confirm-lead{font-size:1.125rem;line-height:1.62;max-width:33rem;margin-bottom:36px}
+.confirm-main .button{margin:0}
+@media(max-width:800px){.confirm-main{padding:68px 0 84px}.confirm-mark{width:3rem;height:3rem;margin-bottom:26px}}
+@media(max-width:580px){.confirm-main{align-items:flex-start;padding:52px 0 68px}.confirm-main h1{font-size:clamp(2.3rem,10.5vw,2.9rem)}.confirm-lead{font-size:1.04rem;margin-bottom:30px}.confirm-main .button{width:100%}}
