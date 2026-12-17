@@ -540,3 +540,25 @@ html{scroll-padding-bottom:var(--analytics-panel-h,0px)}
 .confirm-main .button{margin:0}
 @media(max-width:800px){.confirm-main{padding:68px 0 84px}.confirm-mark{width:3rem;height:3rem;margin-bottom:26px}}
 @media(max-width:580px){.confirm-main{align-items:flex-start;padding:52px 0 68px}.confirm-main h1{font-size:clamp(2.3rem,10.5vw,2.9rem)}.confirm-lead{font-size:1.04rem;margin-bottom:30px}.confirm-main .button{width:100%}}
+
+/* Monochrome SVG icons (replace Unicode arrows/symbols that phones render as colour emoji). Stroke inherits currentColor. */
+.icon{display:block;width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:butt;stroke-linejoin:miter;overflow:visible}
+.icon-slot{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.button .icon,.text-link .icon,.nav-cta .icon{width:.95rem;height:.95rem}
+.nav-cta .icon{width:.85rem;height:.85rem}
+.bio-back-link{display:inline-flex;align-items:center;gap:9px}
+.bio-back-link .icon{width:.9rem;height:.9rem}
+.ticker .icon-star{fill:currentColor;stroke:none;width:.8rem;height:.8rem}
+.principle-icon{display:flex;align-items:center;height:3.1rem;line-height:1}
+.principle-icon .icon-lg{width:2.9rem;height:2.9rem;stroke-width:1.5}
+.principle-icon .icon-wide{width:4.6rem;height:2.3rem}
+.carousel-arrow .icon{width:1.1rem;height:1.1rem}
+.testimonial-expand .icon{width:.82rem;height:.82rem;stroke-width:1.8}
+.testimonial-expand .icon-slot{line-height:1}
+/* Complete (short) testimonials show in full with no expand control */
+.testimonial-excerpt p{color:inherit;margin:0 0 .75em}
+.testimonial-excerpt p:last-child{margin-bottom:0}
+.testimonial.is-complete .testimonial-excerpt{font-size:clamp(1.3rem,1.85vw,1.6rem);line-height:1.52;margin-bottom:6px}
+@media(max-width:580px){.testimonial.is-complete .testimonial-excerpt{font-size:1.28rem;line-height:1.5}.principle-icon .icon-lg{width:2.5rem;height:2.5rem}.principle-icon .icon-wide{width:4rem;height:2rem}.principle-icon{height:2.7rem}}
+.ownership-principle .principle-icon{height:1.7rem;align-self:center}
+.ownership-principle .principle-icon .icon-lg{width:1.6rem;height:1.6rem}
