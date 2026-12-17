@@ -1,12 +1,14 @@
 #!/bin/sh
-# Prepares the Contact-plus-Privacy release candidate in the working tree. Refuses unless the approved privacy
-# notice has passed the release gate. It changes files only; commit, push and merge need separate authorization.
+# Prepares one service's release candidate in the working tree: a flag-only change on top of the integrated code.
+# Usage: sh scripts/prepare-release-candidate.sh contact|newsletter|analytics
+# Refuses unless the release invariants hold both before and after. It changes files only; commit, push and merge need authorization.
 set -eu
 cd "$(dirname "$0")/.."
-sh scripts/check-privacy-ready.sh || { echo "Refusing: the privacy notice is not approved (gate failed). Contact must not ship without it." >&2; exit 1; }
-grep -q 'contact: false' release-config.js || { echo "release-config.js: contact flag is not false" >&2; exit 1; }
-if ! grep -q '/privacy</loc>' sitemap.xml; then
-  sed -i.bak 's#</urlset>#  <url><loc>https://buildingyourownwealth.com/privacy</loc></url>\n</urlset>#' sitemap.xml && rm -f sitemap.xml.bak
-fi
-sed -i.bak 's/contact: false/contact: true/' release-config.js && rm -f release-config.js.bak
-echo "Candidate prepared: contact enabled, privacy page in sitemap. Review git diff, then commit on a release-candidate branch."
+svc="${1:-}"
+case "$svc" in contact|newsletter|analytics) ;; *) echo "usage: $0 contact|newsletter|analytics" >&2; exit 2 ;; esac
+sh scripts/check-release.sh 2>/dev/null || { echo "Refusing: release invariants fail before the change." >&2; sh scripts/check-release.sh; exit 1; }
+grep -q -E "$svc:[[:space:]]*false" release-config.js || { echo "$svc is not currently off" >&2; exit 1; }
+sed -i.bak -E "s/$svc:[[:space:]]*false/$svc: true/" release-config.js && rm -f release-config.js.bak
+[ "$svc" != contact ] || rm -f _redirects
+sh scripts/check-release.sh || { echo "Refusing: invariants fail after the change." >&2; exit 1; }
+echo "Candidate prepared: $svc is on. Review git diff, then commit on a release-candidate branch."
