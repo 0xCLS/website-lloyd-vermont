@@ -19,12 +19,6 @@ for entry in *; do
 done
 case "${CONTACT_RELEASE:-}" in
   '') ;;
-  removed)
-    rm -f dist/contact.html
-    sed -i.bak -E 's/contact:[[:space:]]*true/contact: false/' dist/release-config.js && rm -f dist/release-config.js.bak
-    grep -q -E 'contact:[[:space:]]*false' dist/release-config.js
-    if [ -e dist/_redirects ]; then printf '\n' >> dist/_redirects; fi
-    printf '/contact / 302\n/contact.html / 302\n' >> dist/_redirects
-    ;;
+  removed) sh scripts/remove-contact.sh dist ;;
   *) echo "Unknown CONTACT_RELEASE value: ${CONTACT_RELEASE}" >&2; exit 2 ;;
 esac

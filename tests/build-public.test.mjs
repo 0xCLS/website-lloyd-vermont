@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
-import {existsSync, readFileSync, readdirSync, rmSync} from 'node:fs';
+import {cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,4 +34,19 @@ test('emergency "removed" output drops the Contact page, redirects its paths and
 test('an unknown release mode fails instead of producing output', () => {
   const result = spawnSync('sh', ['scripts/build-public.sh'], {cwd: root, env: {...process.env, CONTACT_RELEASE: 'maybe'}});
   try { assert.equal(result.status, 2); } finally { clean(); }
+});
+test('the in-place removal script yields the same Contact-removed state as the build output', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'byow-remove-'));
+  try {
+    for (const f of ['index.html', 'contact.html', 'release-config.js', '404.html']) cpSync(join(root, f), join(dir, f));
+    execFileSync('sh', [join(root, 'scripts', 'remove-contact.sh'), dir]);
+    execFileSync('sh', [join(root, 'scripts', 'remove-contact.sh'), dir]); // idempotent
+    assert.ok(!existsSync(join(dir, 'contact.html')));
+    const redirects = readFileSync(join(dir, '_redirects'), 'utf8');
+    assert.equal(redirects, '/contact / 302\n/contact.html / 302\n');
+    assert.match(readFileSync(join(dir, 'release-config.js'), 'utf8'), /contact:\s*false/);
+    build({CONTACT_RELEASE: 'removed'});
+    assert.equal(readFileSync(join(root, 'dist', '_redirects'), 'utf8'), redirects);
+    assert.equal(readFileSync(join(root, 'dist', 'release-config.js'), 'utf8'), readFileSync(join(dir, 'release-config.js'), 'utf8'));
+  } finally { clean(); rmSync(dir, {recursive: true, force: true}); }
 });
